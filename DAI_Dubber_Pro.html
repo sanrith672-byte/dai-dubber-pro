@@ -1,0 +1,2828 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAI Dubber Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700;800&family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-main:#070b16;
+    --bg-panel:#0f1525;
+    --bg-panel-2:#131b30;
+    --bg-input:#0a0f1d;
+    --line:#1e2742;
+    --line-soft:#172038;
+    --accent:#6c5ce7;
+    --accent-2:#8b7cf0;
+    --text:#e8edf7;
+    --text-dim:#8a96b4;
+    --text-faint:#586079;
+    --green:#22c79b;
+    --green-d:#159a76;
+    --red:#ef5d63;
+    --amber:#f6c343;
+    --kh:'Kantumruy Pro',sans-serif;
+    --ui:'Sora',sans-serif;
+    --mono:'JetBrains Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--kh);color:var(--text);background:var(--bg-main);
+    min-height:100vh;overflow-x:hidden;font-size:14px;
+  }
+  ::-webkit-scrollbar{width:9px;height:9px}
+  ::-webkit-scrollbar-thumb{background:#1c2540;border-radius:6px}
+  ::-webkit-scrollbar-track{background:transparent}
+  button{font-family:var(--ui);cursor:pointer}
+
+  /* ============ TOP BAR ============ */
+  .topbar{
+    display:flex;align-items:center;gap:14px;padding:12px 22px;
+    background:linear-gradient(180deg,var(--bg-panel),var(--bg-main));
+    border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;
+  }
+  .logo{width:46px;height:46px;border-radius:13px;flex:none;overflow:hidden;
+    background:
+      radial-gradient(120% 120% at 15% 10%,#ff8a3d 0%,transparent 45%),
+      radial-gradient(120% 120% at 85% 15%,#e84393 0%,transparent 50%),
+      radial-gradient(140% 140% at 80% 90%,#00cec9 0%,transparent 55%),
+      radial-gradient(140% 140% at 10% 95%,#6c5ce7 0%,transparent 60%),
+      linear-gradient(135deg,#7c5cff,#3a2c8f);
+    box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(108,92,231,.45);position:relative}
+  .logo::after{content:"";position:absolute;inset:0;
+    background:radial-gradient(60% 60% at 30% 30%,rgba(255,255,255,.22),transparent 70%)}
+  .brand h1{font-family:var(--ui);font-weight:800;font-size:18px;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
+  .pro{font-family:var(--ui);font-size:10px;font-weight:700;letter-spacing:.12em;color:#fff;
+    background:linear-gradient(180deg,#7c6cf2,#5b4bd6);border:1px solid #8b7cf0;
+    padding:3px 10px;border-radius:20px;box-shadow:0 2px 8px rgba(108,92,231,.4)}
+  .brand .sub{display:flex;align-items:center;gap:10px;margin-top:2px}
+  .brand .sub small{color:var(--accent-2);font-size:11.5px;font-weight:600}
+  .upgrade{position:relative;background:#f6c343;color:#3a2c00;font-size:10.5px;font-weight:700;
+    padding:3px 9px;border-radius:6px;border:none;animation:bob 2s infinite}
+  @keyframes bob{50%{transform:translateY(-2px)}}
+  .topbar .right{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .ic{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg-panel-2);
+    color:var(--text-dim);display:grid;place-items:center;transition:.15s}
+  .ic:hover{color:var(--text);border-color:var(--accent)}
+  .ic svg{width:18px;height:18px}
+
+  /* ============ LAYOUT ============ */
+  .app{--side-w:316px;display:grid;grid-template-columns:var(--side-w) 6px 1fr;gap:0;height:calc(100vh - 67px - 30px);min-height:0}
+  @media(max-width:920px){.app{grid-template-columns:1fr;height:auto}}
+  .side{border-right:1px solid var(--line);padding:14px;background:var(--bg-main);min-width:0;overflow-y:auto}
+  /* draggable divider between sidebar and main */
+  .resizer{position:relative;cursor:col-resize;background:transparent;z-index:30;touch-action:none}
+  .resizer::before{content:"";position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:1px;background:var(--line);transition:.15s}
+  .resizer::after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:4px;height:42px;border-radius:4px;background:var(--line);transition:.15s}
+  .resizer:hover::before,.resizer.dragging::before{background:var(--accent);width:2px}
+  .resizer:hover::after,.resizer.dragging::after{background:var(--accent-2);height:60px}
+  body.col-resizing{cursor:col-resize;user-select:none}
+  @media(max-width:920px){.resizer{display:none}}
+  .main{padding:14px 18px;min-width:0;max-width:100%;display:flex;flex-direction:column;overflow:hidden;gap:0}
+  .main>.card:first-of-type{flex:1 1 0;display:flex;flex-direction:column;min-height:120px;overflow:hidden}
+  .main>.card:first-of-type .table{flex:1;min-height:0}
+  .main>.card:first-of-type .tbody{flex:1;max-height:none}
+  .main>.card:last-of-type{flex:0 0 auto;margin-bottom:0}
+  .main>.card:last-of-type .timeline{max-height:none;overflow-x:auto;overflow-y:hidden}
+
+  .filehdr{display:flex;align-items:center;gap:9px;font-family:var(--ui);font-weight:600;font-size:13px;margin-bottom:9px}
+  .filehdr svg{width:18px;height:18px;color:var(--accent-2)}
+
+  /* video */
+  .vstage{aspect-ratio:9/16;height:clamp(210px,34vh,360px);width:auto;max-width:100%;margin-inline:auto;
+    background:#000;border:1px solid var(--line);border-radius:14px;
+    overflow:hidden;display:grid;place-items:center;position:relative}
+  .vstage video{width:100%;height:100%;object-fit:cover;display:block}
+  .vstage .ph{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:66px;height:66px;border-radius:50%;background:var(--accent);
+    display:grid;place-items:center;border:none;color:#fff;z-index:6;
+    box-shadow:0 10px 34px rgba(108,92,231,.55),0 0 0 6px rgba(108,92,231,.18);
+    transition:transform .15s,box-shadow .15s,background .15s}
+  .vstage .ph:hover{background:var(--accent-2);transform:translate(-50%,-50%) scale(1.08);
+    box-shadow:0 12px 40px rgba(108,92,231,.7),0 0 0 8px rgba(108,92,231,.22)}
+  .vstage .ph:active{transform:translate(-50%,-50%) scale(.96)}
+  .vstage .ph svg{width:28px;height:28px;margin-left:3px}
+  .vempty{color:var(--text-faint);font-size:12px;text-align:center;padding:24px}
+  .vempty svg{width:46px;height:46px;display:block;margin:0 auto 10px;opacity:.5}
+
+  /* caption overlay (subtitle burned over the video while playing) */
+  .vcap{position:absolute;left:6%;right:6%;bottom:5%;z-index:4;text-align:center;
+    font-family:var(--kh);font-weight:700;line-height:1.35;color:#fff;
+    font-size:var(--cap-size,22px);text-shadow:0 2px 5px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.9);
+    pointer-events:none;white-space:pre-wrap;transition:opacity .12s}
+  .vcap:empty{opacity:0}
+  .vstage.no-cc .vcap{display:none}
+
+  /* blur (censor) boxes layered over the video */
+  .blurbox{position:absolute;z-index:3;border:1.5px dashed #fff8;border-radius:6px;
+    backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);background:rgba(120,120,140,.18);
+    cursor:move;touch-action:none}
+  .blurbox .bb-x{position:absolute;top:-9px;right:-9px;width:20px;height:20px;border-radius:50%;
+    background:var(--red);color:#fff;border:none;font-size:13px;line-height:1;display:grid;place-items:center;cursor:pointer;z-index:2}
+  .blurbox .bb-rz{position:absolute;right:-6px;bottom:-6px;width:16px;height:16px;border-radius:4px;
+    background:var(--accent);border:2px solid #fff;cursor:nwse-resize}
+
+  /* "Video Preview" header + edit-icon toolbar */
+  .vphdr{display:flex;align-items:center;gap:9px;font-family:var(--ui);font-weight:600;font-size:14px;margin-bottom:10px}
+  .vphdr svg{width:18px;height:18px;color:var(--accent-2)}
+  .vp-toolbar{display:flex;align-items:center;gap:4px;flex-wrap:wrap;background:var(--bg-panel);
+    border:1px solid var(--line);border-radius:11px;padding:6px;margin-bottom:11px}
+  .vp-tb-btn{width:34px;height:34px;flex:none;border-radius:8px;border:1px solid transparent;background:transparent;
+    color:var(--text-dim);display:grid;place-items:center;transition:.13s}
+  .vp-tb-btn svg{width:17px;height:17px}
+  .vp-tb-btn:hover{color:var(--text);background:var(--bg-panel-2);border-color:var(--line)}
+  .vp-tb-btn.on{color:#fff;background:var(--accent);border-color:var(--accent-2)}
+  .vp-tb-sep{width:1px;height:20px;background:var(--line);margin:0 3px;flex:none}
+
+  /* subtitle-size slider row in workspace tools */
+  .subsize-row{grid-column:1/-1;background:var(--bg-panel);border:1px solid var(--line);border-radius:11px;padding:9px 12px}
+  .subsize-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+  .subsize-top .lab{display:flex;align-items:center;gap:7px;font-family:var(--ui);font-size:12.5px;font-weight:600}
+  .subsize-top .lab svg{width:15px;height:15px;color:var(--accent-2)}
+  .subsize-top .val{font-family:var(--mono);font-size:12.5px;color:var(--accent-2);font-weight:600}
+  .subsize-row input[type=range]{width:100%;accent-color:var(--accent)}
+  .tool.dashed{grid-column:1/-1;flex-direction:row;justify-content:center;background:transparent;border:1.5px dashed var(--line)}
+  .tool.dashed:hover{border-color:var(--accent);background:var(--bg-panel)}
+
+  .scrub{margin-top:10px}
+  .timerow{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--text-dim);margin-bottom:6px}
+  input[type=range]{-webkit-appearance:none;width:100%;height:5px;border-radius:5px;background:var(--line);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid #fff2}
+  .pcontrols{display:flex;align-items:center;gap:8px;margin-top:9px}
+  .pbtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg-panel-2);
+    color:var(--text);display:grid;place-items:center}
+  .pbtn:hover{border-color:var(--accent)}
+  .pbtn svg{width:18px;height:18px}
+  .pbtn.stop{color:var(--red)}
+  .pcontrols .vol{flex:1;display:flex;align-items:center;gap:8px;margin-left:6px}
+
+  /* workspace tools */
+  .wt-title{display:flex;align-items:center;gap:8px;font-family:var(--ui);font-weight:700;font-size:13px;margin:14px 0 9px}
+  .wt-title svg{width:16px;height:16px;color:var(--accent-2)}
+  .tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .tool{background:var(--bg-panel);border:1px solid var(--line);border-radius:11px;padding:9px 8px;
+    display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--text);transition:.15s;text-align:center}
+  .tool:hover{border-color:var(--accent);background:var(--bg-panel-2);transform:translateY(-1px)}
+  .tool svg{width:18px;height:18px}
+  .tool span{font-family:var(--ui);font-size:12px;font-weight:500}
+  .tool.full{grid-column:1/-1;flex-direction:row;justify-content:center}
+  .tool.on{background:var(--accent);border-color:var(--accent-2)}
+  .tool.purple{background:linear-gradient(180deg,var(--accent),#5a4bd1);border-color:var(--accent-2);font-weight:700}
+  .tool.danger{color:var(--red);border-color:#3a2230}
+  .tool.danger:hover{background:#1f1217;border-color:var(--red)}
+  .c-blue{color:#5aa9ff}.c-pink{color:#e84393}.c-green{color:var(--green)}.c-amber{color:var(--amber)}.c-purple{color:var(--accent-2)}
+
+  /* ============ MAIN: subtitle data ============ */
+  .card{background:var(--bg-panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:18px;min-width:0;max-width:100%}
+  .card-inner{padding:18px}
+  .card-h{display:flex;align-items:center;gap:9px;font-family:var(--ui);font-weight:700;font-size:15px;margin-bottom:14px}
+  .card-h svg{width:18px;height:18px;color:var(--accent-2)}
+  /* subtitle toolbar */
+  .sub-toolbar{display:flex;align-items:center;gap:6px;padding:9px 14px;border-bottom:1px solid var(--line);background:var(--bg-panel-2);flex-wrap:wrap}
+  .sub-toolbar-title{display:flex;align-items:center;gap:8px;font-family:var(--ui);font-weight:700;font-size:14px;margin-right:6px}
+  .sub-toolbar-title svg{width:16px;height:16px;color:var(--accent)}
+  .tb-btn{display:inline-flex;align-items:center;gap:6px;font-family:var(--ui);font-size:12px;font-weight:500;
+    padding:6px 11px;border-radius:8px;border:1px solid var(--line);background:var(--bg-input);
+    color:var(--text-dim);cursor:pointer;transition:.13s;white-space:nowrap}
+  .tb-btn:hover{border-color:var(--accent);color:var(--text)}
+  .tb-btn svg{width:13px;height:13px;flex:none}
+  .tb-btn.danger:hover{border-color:var(--red);color:var(--red)}
+  .tb-sep{width:1px;height:20px;background:var(--line);flex:none;margin:0 2px}
+  .tb-voices{display:flex;align-items:center;gap:6px;margin-left:auto}
+  .tb-voices span{font-family:var(--ui);font-size:11.5px;color:var(--text-faint);white-space:nowrap}
+  .tb-voice-btn{display:inline-flex;align-items:center;gap:5px;font-family:var(--ui);font-size:12px;font-weight:600;
+    padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg-input);
+    color:var(--text-dim);cursor:pointer;transition:.13s}
+  .tb-voice-btn:hover,.tb-voice-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(108,92,231,.12)}
+  .tb-voice-btn svg{width:13px;height:13px}
+  .tb-voice-sel{background:var(--bg-input);border:1px solid var(--line);color:var(--text);
+    font-family:var(--ui);font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:9px;outline:none;cursor:pointer;
+    appearance:auto;-webkit-appearance:auto}
+  /* find-replace modal */
+  .fr-modal{display:none;position:fixed;inset:0;background:rgba(3,6,14,.6);z-index:200;align-items:center;justify-content:center}
+  .fr-modal.open{display:flex}
+  .fr-box{background:var(--bg-panel);border:1px solid var(--line);border-radius:14px;padding:22px;width:400px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  .fr-box h3{font-family:var(--ui);font-size:15px;font-weight:700;margin-bottom:16px}
+  .fr-row{margin-bottom:12px}
+  .fr-row label{font-size:11px;font-family:var(--ui);color:var(--text-dim);display:block;margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+  .fr-row input{width:100%;background:var(--bg-input);border:1px solid var(--line);color:var(--text);font-size:13px;padding:9px 12px;border-radius:9px;outline:none;box-sizing:border-box}
+  .fr-row input:focus{border-color:var(--accent)}
+  .fr-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+  .table{border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:160px;display:flex;flex-direction:column}
+  .thead,.trow{display:grid;grid-template-columns:36px 78px 78px 1fr 150px 110px;align-items:center}
+  .thead{background:var(--bg-panel-2);font-family:var(--ui);font-size:10.5px;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--text-dim);font-weight:600}
+  .thead>div{padding:11px 10px}
+  .tbody{flex:1;overflow:auto;max-height:340px}
+  .trow{border-top:1px solid var(--line-soft);transition:.12s}
+  .trow:hover{background:#121a2e}
+  .trow.active{background:rgba(108,92,231,.12);box-shadow:inset 3px 0 0 var(--accent)}
+  .trow>div{padding:8px 10px;font-size:12.5px}
+  .trow .mono{font-family:var(--mono);font-size:11px}
+  .trow input.t{width:100%;background:transparent;border:1px solid transparent;color:var(--text-dim);
+    font-family:var(--mono);font-size:11px;padding:5px;border-radius:5px}
+  .trow input.t:focus{outline:none;border-color:var(--accent);background:var(--bg-input);color:var(--text)}
+  .trow textarea{width:100%;background:transparent;border:1px solid transparent;color:var(--text);
+    font-family:var(--kh);font-size:13px;resize:none;line-height:1.5;border-radius:6px;padding:5px 7px;overflow:hidden}
+  .trow textarea:focus{outline:none;border-color:var(--accent);background:var(--bg-input)}
+  .trow select{width:100%;background:var(--bg-input);border:1px solid var(--line);color:var(--text-dim);
+    font-family:var(--ui);font-size:11px;padding:6px;border-radius:7px}
+  .vstatus{display:inline-flex;align-items:center;gap:6px;font-family:var(--ui);font-size:11px;padding:4px 8px;border-radius:20px}
+  .vstatus.pending{background:#1a2236;color:var(--text-dim)}
+  .vstatus.done{background:rgba(34,199,155,.15);color:var(--green)}
+  .vstatus.gen{background:rgba(246,195,67,.15);color:var(--amber)}
+  .rowdel{background:none;border:none;color:var(--text-faint);width:24px;height:24px;border-radius:6px}
+  .rowdel:hover{color:var(--red)}
+  .table-empty{flex:1;display:grid;place-items:center;color:var(--text-faint);font-size:13px;text-align:center;padding:40px}
+
+  /* timeline card */
+  .tl-card{padding:0 !important;overflow:hidden}
+  .tl-bar{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:nowrap}
+  .tl-bar .lbl{display:flex;align-items:center;gap:7px;font-family:var(--ui);font-weight:700;font-size:14px;white-space:nowrap}
+  .tl-bar .lbl svg{width:15px;height:15px;color:var(--accent)}
+  .tl-divider{width:1px;height:20px;background:var(--line);flex:none;margin:0 4px}
+  .tl-bar-row2{display:none}
+  .tl-slider-grp{display:flex;align-items:center;gap:7px;font-family:var(--ui);font-size:12px;color:var(--text-dim)}
+  .tl-slider-grp input[type=range]{width:90px;accent-color:var(--accent)}
+  .tl-slider-val{font-family:var(--mono);font-size:11.5px;color:var(--text);min-width:28px}
+  .tl-count{font-family:var(--ui);font-size:12px;color:var(--accent);font-weight:700}
+  .tl-spacer{flex:1}
+  .tl-lang-sel{background:var(--bg-input);border:1px solid var(--line);color:var(--text);
+    font-family:var(--ui);font-size:12.5px;padding:7px 10px;border-radius:9px;outline:none;cursor:pointer;white-space:nowrap}
+  .tl-lang-sel:focus{border-color:var(--accent)}
+  /* timeline toolbar buttons */
+  .btn-tl{font-family:var(--ui);font-weight:600;font-size:12.5px;border-radius:9px;padding:8px 14px;
+    display:inline-flex;align-items:center;gap:7px;white-space:nowrap;cursor:pointer;transition:.15s;border:1px solid transparent}
+  .btn-tl svg{width:14px;height:14px;flex:none}
+  .btn-tl:hover{filter:brightness(1.1);transform:translateY(-1px)}
+  .btn-tl:disabled{opacity:.45;cursor:not-allowed;filter:none;transform:none}
+  .btn-tl-ghost{background:transparent;border-color:var(--line);color:var(--text-dim)}
+  .btn-tl-ghost:hover{border-color:var(--accent);color:var(--text);background:var(--bg-panel-2)}
+  .btn-tl-amber{background:linear-gradient(135deg,#f6c343,#d4a017);color:#1a1000;border-color:transparent}
+  .btn-tl-ghost-dim{background:transparent;border-color:var(--line);color:var(--text-dim)}
+  .btn-tl-ghost-dim:hover{border-color:var(--accent-2);color:var(--text);background:var(--bg-panel-2)}
+  /* legacy .btn used in modals/other areas */
+  .btn{font-family:var(--ui);font-weight:600;font-size:13px;border:none;border-radius:10px;padding:10px 16px;
+    display:inline-flex;align-items:center;gap:8px;color:#fff;transition:.15s;cursor:pointer}
+  .btn svg{width:15px;height:15px}
+  .btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;filter:none;transform:none}
+  .btn.green{background:linear-gradient(135deg,#22c79b,#159a76)}
+  .btn.indigo{background:linear-gradient(135deg,#6c5ce7,#4f3ec8)}
+  .btn.amber{background:linear-gradient(135deg,#f6c343,#d4a017);color:#1a1000}
+  .btn.ghost{background:var(--bg-panel-2);border:1px solid var(--line);color:var(--text)}
+  .zoom{display:flex;align-items:center;gap:8px;color:var(--text-dim);font-size:12px;font-family:var(--ui);white-space:nowrap}
+  .zoom input{width:120px;accent-color:var(--accent)}
+
+  /* timeline tracks */
+  .timeline{background:transparent;border:none;border-radius:0;padding:10px 16px 14px;overflow-x:auto;max-width:100%}
+  .ruler{position:relative;height:24px;margin-bottom:4px;margin-left:60px;min-width:400px}
+  .ruler .mk{position:absolute;top:0;font-family:var(--mono);font-size:10px;color:var(--text-faint);
+    padding-left:4px;height:24px;display:flex;align-items:center;border-left:1px solid var(--line-soft)}
+  .track{display:flex;align-items:stretch;gap:0;margin:10px 0}
+  .track .tlabel{width:60px;flex:none;font-family:var(--mono);font-size:11px;color:var(--text-dim);
+    display:flex;align-items:center;gap:5px;height:42px}
+  .track .lane{position:relative;flex:1;height:42px;background:var(--bg-input);border:1px solid var(--line-soft);border-radius:10px;min-width:400px;overflow:hidden}
+  .blk{position:absolute;top:4px;height:34px;border-radius:7px;font-size:10px;color:#fff;
+    padding:0 8px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;cursor:pointer}
+  .blk.t{background:linear-gradient(180deg,#6c5ce7,#5544c4)}
+  .blk.a{background:linear-gradient(180deg,#22c79b,#159a76)}
+  .playhead{position:absolute;top:0;bottom:0;width:2px;background:var(--red);z-index:5;pointer-events:none}
+  .tracks-wrap{position:relative}
+  .playhead-overlay{position:absolute;top:0;bottom:0;width:2px;background:var(--red);z-index:10;pointer-events:none;left:60px}
+
+  /* ============ STATUS BAR ============ */
+  .statusbar{display:flex;align-items:center;gap:18px;padding:6px 22px;font-size:11.5px;
+    background:var(--bg-panel);border-top:1px solid var(--line);color:var(--text-dim);
+    position:sticky;bottom:0;font-family:var(--ui)}
+  .statusbar .ok{color:var(--green);display:flex;align-items:center;gap:6px}
+  .statusbar .ok::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+  .statusbar .r{margin-left:auto}
+
+  /* ============ MODAL ============ */
+  /* ── Preferences Modal ── */
+  .overlay{position:fixed;inset:0;background:rgba(3,6,14,.75);backdrop-filter:blur(6px);z-index:100;display:none;align-items:center;justify-content:center;padding:20px 16px;overflow:auto}
+  .overlay.open{display:flex}
+  .modal{width:680px;max-width:100%;background:var(--bg-panel);border:1px solid var(--line);border-radius:18px;
+    box-shadow:0 30px 80px rgba(0,0,0,.65);display:flex;flex-direction:column;max-height:88vh}
+  /* header */
+  .modal-h{display:flex;align-items:center;gap:10px;padding:16px 22px;border-bottom:1px solid var(--line);flex:none}
+  .modal-h svg{width:18px;height:18px;color:var(--accent)}
+  .modal-h h2{font-family:var(--ui);font-weight:700;font-size:16px;flex:1}
+  .modal-h .x{background:none;border:none;color:var(--text-dim);font-size:22px;line-height:1;padding:0 4px;cursor:pointer}
+  .modal-h .x:hover{color:var(--text)}
+  /* body = sidebar + content */
+  .modal-body{display:flex;flex:1;min-height:0}
+  /* sidebar */
+  .pref-sidebar{width:170px;flex:none;border-right:1px solid var(--line);padding:10px 8px;overflow-y:auto;background:var(--bg-panel-2);border-radius:0 0 0 18px}
+  .pref-nav-btn{display:flex;align-items:center;gap:10px;width:100%;background:none;border:none;
+    color:var(--text-dim);font-family:var(--ui);font-size:13px;font-weight:500;
+    padding:9px 12px;border-radius:9px;text-align:left;cursor:pointer;transition:.15s}
+  .pref-nav-btn:hover{background:var(--bg-input);color:var(--text)}
+  .pref-nav-btn.active{background:var(--bg-input);color:var(--text);font-weight:700}
+  .pref-nav-btn svg{width:15px;height:15px;flex:none;opacity:.7}
+  .pref-nav-btn.active svg{opacity:1;color:var(--accent)}
+  /* content */
+  .pref-content{flex:1;overflow-y:auto;padding:22px 26px}
+  .pref-panel{display:none}
+  .pref-panel.active{display:block}
+  .pref-panel-title{font-family:var(--ui);font-size:15px;font-weight:700;margin-bottom:4px}
+  .pref-panel-sub{font-size:12px;color:var(--text-faint);margin-bottom:20px;line-height:1.4}
+  /* sections */
+  .set-sec{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--line-soft)}
+  .set-sec:last-child{border:none;margin:0;padding:0}
+  .set-sec h3{font-family:var(--ui);font-weight:600;font-size:13px;margin-bottom:8px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em}
+  .set-sec .desc{color:var(--text-faint);font-size:11.5px;margin-top:6px;line-height:1.5}
+  /* toggle row */
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;background:var(--bg-input);
+    border:1px solid var(--line);border-radius:12px;padding:13px 16px}
+  .toggle-row + .toggle-row{margin-top:8px}
+  .toggle-row-info strong{font-family:var(--ui);font-size:13.5px;font-weight:600;display:block;margin-bottom:3px}
+  .toggle-row-info span{font-size:11.5px;color:var(--text-faint)}
+  /* pill toggle */
+  .tog{position:relative;width:42px;height:24px;flex:none}
+  .tog input{opacity:0;width:0;height:0}
+  .tog-sl{position:absolute;inset:0;background:var(--line);border-radius:24px;cursor:pointer;transition:.25s}
+  .tog-sl:before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.25s}
+  .tog input:checked+.tog-sl{background:var(--accent)}
+  .tog input:checked+.tog-sl:before{transform:translateX(18px)}
+  /* server-url row */
+  .url-row{display:flex;gap:8px}
+  .url-row .fld{flex:1}
+  .fld{background:var(--bg-input);border:1px solid var(--line);color:var(--text);
+    font-family:var(--mono);font-size:13px;padding:10px 12px;border-radius:10px;outline:none;width:100%}
+  .fld:focus{border-color:var(--accent)}
+  select.fld{font-family:var(--ui)}
+  .lbl-sm{font-size:11px;color:var(--text-dim);margin-bottom:6px;display:block;font-weight:500;font-family:var(--ui)}
+  .colors{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .colors input[type=color]{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg-input);cursor:pointer}
+  .keyrow{display:flex;gap:10px}
+  .addk{width:48px;flex:none;background:var(--accent);border:none;border-radius:10px;color:#fff;font-size:22px;cursor:pointer}
+  .keylist{margin-top:12px;border:1px dashed var(--line);border-radius:10px;padding:12px;font-size:12px;color:var(--text-faint);text-align:center}
+  .keyitem{display:flex;align-items:center;gap:10px;background:var(--bg-input);border:1px solid var(--line);
+    border-radius:8px;padding:8px 12px;margin-bottom:8px;font-family:var(--mono);font-size:12px;text-align:left}
+  .keyitem button{margin-left:auto;background:none;border:none;color:var(--red);cursor:pointer}
+  .about a{display:flex;align-items:center;gap:8px;color:var(--accent);text-decoration:none;font-size:13px;margin:7px 0;font-family:var(--ui)}
+  .about a:hover{text-decoration:underline}
+  .reset-btn{background:var(--bg-input);border:1px solid var(--line);color:var(--text-dim);
+    font-size:12px;padding:8px 14px;border-radius:8px;margin-top:12px;cursor:pointer}
+  /* test-connect / browse / start-server buttons */
+  .btn-outline{background:var(--bg-input);border:1px solid var(--line);color:var(--text);
+    font-family:var(--ui);font-size:12.5px;padding:9px 14px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+  .btn-start{background:var(--accent);border:none;color:#fff;
+    font-family:var(--ui);font-size:12.5px;font-weight:700;padding:9px 14px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .btn-start:hover{opacity:.88}
+  .modal-f{padding:13px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;flex:none}
+  .done-btn{background:#fff;color:#0a0f1d;font-weight:700;font-family:var(--ui);border:none;
+    padding:10px 26px;border-radius:10px;cursor:pointer}
+
+  /* ===== General Settings — expanded components ===== */
+  .gs-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .gs-title{font-family:var(--ui);font-size:14px;font-weight:600;color:var(--text)}
+  .gs-badge{display:inline-flex;align-items:center;gap:6px;font-family:var(--ui);font-size:11px;font-weight:600;
+    color:var(--accent-2);background:rgba(108,92,231,.14);border:1px solid var(--line);
+    padding:5px 11px;border-radius:20px;white-space:nowrap}
+  .gs-badge svg{width:12px;height:12px}
+  .gs-desc{color:var(--text-faint);font-size:11.5px;margin-top:8px;line-height:1.5}
+  .gs-sel{position:relative}
+  .gs-sel select.fld{padding-left:14px}
+  /* radio group */
+  .gs-radios{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+  .gs-radio{display:inline-flex;align-items:center;gap:9px;font-family:var(--ui);font-size:13px;color:var(--text);cursor:pointer}
+  .gs-radio input{appearance:none;-webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+    border:2px solid var(--text-faint);background:transparent;cursor:pointer;flex:none;transition:.15s;position:relative}
+  .gs-radio input:checked{border-color:var(--accent)}
+  .gs-radio input:checked::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--accent)}
+  /* render cards */
+  .gs-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .gs-card{display:flex;gap:12px;align-items:flex-start;background:var(--bg-input);border:1.5px solid var(--line);
+    border-radius:12px;padding:14px;cursor:pointer;transition:.15s;position:relative}
+  .gs-card:hover{border-color:var(--accent)}
+  .gs-card .gs-ic{width:26px;height:26px;flex:none;color:var(--accent-2)}
+  .gs-card .gs-ic svg{width:22px;height:22px}
+  .gs-card .gs-cbody{flex:1;min-width:0}
+  .gs-card .gs-cname{font-family:var(--ui);font-size:13px;font-weight:600;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gs-card .gs-cdesc{font-size:11px;color:var(--text-faint);line-height:1.45}
+  .gs-card .gs-cradio{width:18px;height:18px;flex:none;border-radius:50%;border:2px solid var(--text-faint);position:relative;margin-top:2px}
+  .gs-card.sel{border-color:var(--green);box-shadow:0 0 0 1px var(--green),0 0 18px rgba(34,199,155,.25)}
+  .gs-card.sel .gs-ic{color:var(--green)}
+  .gs-card.sel .gs-cradio{border-color:var(--green)}
+  .gs-card.sel .gs-cradio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--green)}
+  /* slider with icon + value */
+  .gs-slider-row{display:flex;align-items:center;gap:12px}
+  .gs-slider-row .gs-sic{width:18px;height:18px;flex:none;color:var(--amber)}
+  .gs-slider-row input[type=range]{flex:1;accent-color:var(--accent)}
+  /* path input + browse */
+  .gs-path{display:flex;gap:10px}
+  .gs-path .fld{flex:1}
+  /* storage / cache cards */
+  .gs-store-card{display:flex;align-items:center;justify-content:space-between;gap:14px;
+    background:var(--bg-input);border:1px solid var(--line);border-radius:12px;padding:15px 16px;margin-bottom:12px}
+  .gs-store-card:last-child{margin-bottom:0}
+  .gs-store-info{min-width:0}
+  .gs-store-info .gs-sname{font-family:var(--ui);font-size:13.5px;font-weight:600;margin-bottom:4px}
+  .gs-store-info .gs-sdesc{font-size:11.5px;color:var(--text-faint);line-height:1.5}
+  .gs-hl{display:inline-flex;align-items:center;gap:6px;font-family:var(--ui);font-size:12px;font-weight:700;margin-top:8px}
+  .gs-hl svg{width:13px;height:13px}
+  .gs-hl.amber{color:var(--amber)}
+  .gs-hl.purple{color:var(--accent-2);font-family:var(--mono);font-size:11px;font-weight:500;word-break:break-all}
+  .btn-danger-outline{flex:none;background:rgba(239,93,99,.08);border:1px solid #5a2a30;color:var(--red);
+    font-family:var(--ui);font-size:12.5px;font-weight:600;padding:9px 15px;border-radius:9px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+  .btn-danger-outline:hover{background:rgba(239,93,99,.16);border-color:var(--red)}
+  .btn-danger-outline svg{width:14px;height:14px}
+  .btn-purple-outline{flex:none;background:rgba(108,92,231,.08);border:1px solid #3a3470;color:var(--accent-2);
+    font-family:var(--ui);font-size:12.5px;font-weight:600;padding:9px 15px;border-radius:9px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+  .btn-purple-outline:hover{background:rgba(108,92,231,.18);border-color:var(--accent)}
+  .btn-purple-outline svg{width:14px;height:14px}
+
+  /* ===== Custom Gemini model dropdown ===== */
+  .mdl-dd{position:relative}
+  .mdl-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:var(--bg-input);border:1px solid var(--line);color:var(--text);
+    font-family:var(--ui);font-size:13px;padding:11px 14px;border-radius:10px;cursor:pointer;transition:.15s}
+  .mdl-trigger:hover,.mdl-dd.open .mdl-trigger{border-color:var(--accent)}
+  .mdl-tg-left{display:flex;align-items:center;gap:11px;min-width:0}
+  #modelTriggerLabel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mdl-chev{width:16px;height:16px;color:var(--text-dim);transition:transform .2s;flex:none}
+  .mdl-dd.open .mdl-chev{transform:rotate(180deg)}
+  .mdl-ic{width:22px;height:22px;flex:none;display:grid;place-items:center}
+  .mdl-ic svg{width:18px;height:18px}
+  .mdl-menu{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:60;
+    background:var(--bg-panel);border:1px solid var(--line);border-radius:13px;padding:7px;
+    box-shadow:0 18px 50px rgba(0,0,0,.55);max-height:330px;overflow-y:auto;
+    display:none;opacity:0;transform:translateY(-6px);transition:opacity .15s,transform .15s}
+  .mdl-dd.open .mdl-menu{display:block;opacity:1;transform:translateY(0)}
+  .mdl-group{font-family:var(--ui);font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--text-faint);padding:11px 10px 6px}
+  .mdl-opt{width:100%;display:flex;align-items:center;gap:12px;background:transparent;border:none;
+    color:var(--text);font-family:var(--ui);font-size:14px;padding:11px 12px;border-radius:10px;cursor:pointer;transition:.12s}
+  .mdl-opt:hover{background:var(--bg-panel-2)}
+  .mdl-opt .mdl-name{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mdl-opt.sel{background:linear-gradient(180deg,var(--accent),#5a4bd1);color:#fff}
+  .mdl-opt.sel .mdl-ic{color:#fff}
+  .mdl-badge{font-family:var(--ui);font-size:10.5px;font-weight:600;padding:3px 10px;border-radius:8px;flex:none;white-space:nowrap}
+  .mdl-badge.new{background:rgba(108,92,231,.16);color:var(--accent-2);border:1px solid rgba(139,124,240,.5)}
+  .mdl-badge.muted{background:var(--bg-panel-2);color:var(--text-dim);border:1px solid var(--line)}
+  .mdl-badge.green{background:rgba(34,199,155,.16);color:var(--green);border:1px solid rgba(34,199,155,.45)}
+  .mdl-opt.sel .mdl-badge{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.4)}
+
+  /* ===== Theme editor ===== */
+  .thm-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:22px}
+  .thm-section-label{font-family:var(--ui);font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text-faint);margin-bottom:9px}
+  .thm-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}
+  .thm-field{min-width:0}
+  .thm-label{display:block;font-family:var(--ui);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-faint);margin-bottom:7px}
+  .thm-row{display:flex;align-items:center;gap:11px;background:var(--bg-input);border:1px solid var(--line);border-radius:10px;padding:8px 11px;transition:.15s}
+  .thm-row:focus-within{border-color:var(--accent)}
+  .thm-sw{width:28px;height:28px;border-radius:7px;overflow:hidden;flex:none;border:1px solid rgba(255,255,255,.14);padding:0;cursor:pointer;position:relative;background:none}
+  .thm-sw input[type=color]{position:absolute;top:-6px;left:-6px;width:calc(100% + 12px);height:calc(100% + 12px);border:none;padding:0;margin:0;background:none;cursor:pointer}
+  .thm-sw input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+  .thm-sw input[type=color]::-webkit-color-swatch{border:none;border-radius:0}
+  .thm-hex{flex:1;min-width:0;background:transparent;border:none;outline:none;color:var(--text-dim);
+    font-family:var(--mono);font-size:12.5px;letter-spacing:.02em;text-transform:uppercase}
+
+  /* ===== Shortcuts ===== */
+  .sc-group{display:flex;align-items:center;gap:8px;font-family:var(--ui);font-size:11px;font-weight:700;
+    letter-spacing:.08em;text-transform:uppercase;color:var(--accent-2);margin:24px 0 13px}
+  .sc-group svg{width:15px;height:15px}
+  .sc-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px 42px}
+  .sc-item{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    border-bottom:1px solid var(--line-soft);padding-bottom:11px;min-height:32px}
+  .sc-name{font-family:var(--ui);font-size:13px;color:var(--text-dim);line-height:1.3}
+  .sc-keys{display:flex;align-items:center;gap:6px;flex:none}
+  .kbd{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:28px;padding:0 9px;
+    background:var(--bg-input);border:1px solid var(--line);border-bottom-width:2px;border-radius:7px;
+    font-family:var(--ui);font-size:12px;font-weight:600;color:var(--text)}
+  .sc-tip{display:flex;gap:11px;align-items:flex-start;background:rgba(246,195,67,.07);
+    border:1px solid rgba(246,195,67,.28);border-radius:12px;padding:14px 16px;margin-top:26px}
+  .sc-tip .sc-tip-ic{color:var(--amber);flex:none;margin-top:1px}
+  .sc-tip .sc-tip-ic svg{width:18px;height:18px}
+  .sc-tip p{font-size:12px;color:var(--text-dim);line-height:1.6}
+  .sc-tip .hl{color:var(--accent-2);font-weight:600}
+
+  /* toast */
+  .toast{position:fixed;bottom:50px;left:50%;transform:translateX(-50%);background:var(--bg-panel-2);
+    border:1px solid var(--accent);color:var(--text);padding:12px 20px;border-radius:12px;z-index:200;
+    font-size:13px;box-shadow:0 12px 40px rgba(0,0,0,.5);opacity:0;transition:.3s;pointer-events:none}
+  .toast.show{opacity:1;bottom:60px}
+  input[type=file]{display:none}
+  .spin{width:15px;height:15px;border:2px solid #fff5;border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  /* ── About panel ── */
+  .about-logo-wrap{display:flex;justify-content:center;margin:10px 0 18px}
+  .about-logo{width:100px;height:100px;border-radius:50%;
+    background:
+      radial-gradient(120% 120% at 20% 15%,#ff8a3d 0%,transparent 45%),
+      radial-gradient(120% 120% at 80% 15%,#e84393 0%,transparent 50%),
+      radial-gradient(140% 140% at 75% 90%,#00cec9 0%,transparent 55%),
+      radial-gradient(140% 140% at 15% 90%,#6c5ce7 0%,transparent 60%),
+      linear-gradient(135deg,#7c5cff,#3a2c8f);
+    box-shadow:0 0 0 4px var(--line),0 0 0 7px rgba(108,92,231,.25),0 12px 40px rgba(108,92,231,.5);
+    position:relative}
+  .about-logo::after{content:"";position:absolute;inset:0;border-radius:50%;
+    background:radial-gradient(60% 60% at 30% 28%,rgba(255,255,255,.28),transparent 70%)}
+  .about-name{text-align:center;font-family:var(--ui);font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px}
+  .about-version{text-align:center;font-family:var(--ui);font-size:12.5px;background:var(--bg-input);border:1px solid var(--line);border-radius:20px;padding:5px 16px;display:inline-block;color:var(--text-dim);margin:0 auto 20px;display:table}
+  .about-update-btn{display:flex;align-items:center;gap:9px;font-family:var(--ui);font-size:14px;font-weight:600;
+    padding:11px 28px;border-radius:11px;border:1.5px solid var(--accent);background:rgba(108,92,231,.13);
+    color:var(--accent-2);cursor:pointer;margin:0 auto 24px;transition:.15s}
+  .about-update-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent-2)}
+  .about-links{display:flex;flex-direction:column;gap:10px}
+  .about-link{display:flex;align-items:center;gap:14px;background:var(--bg-input);border:1px solid var(--line);
+    border-radius:11px;padding:14px 18px;color:var(--text);text-decoration:none;font-family:var(--ui);font-size:13.5px;font-weight:500;transition:.14s}
+  .about-link:hover{border-color:var(--accent);background:var(--bg-panel-2)}
+  .about-link-ic{width:36px;height:36px;border-radius:9px;background:var(--bg-panel-2);border:1px solid var(--line);display:grid;place-items:center;flex:none}
+  .vox-profile-card{background:var(--bg-input);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+  .vox-profile-top{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+  .vox-profile-top input.fld{flex:1;padding:8px 11px;font-size:13px}
+  .vox-profile-top select.fld{width:110px;flex:none;padding:8px 10px;font-size:13px}
+  .vox-profile-top .del-profile{background:none;border:none;color:var(--text-faint);cursor:pointer;padding:4px;line-height:1}
+  .vox-profile-top .del-profile:hover{color:var(--red)}
+  .vox-ctrl-lbl{font-size:10px;font-family:var(--ui);font-weight:600;color:var(--text-dim);letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px}
+  .vox-ctrl-area{width:100%;background:var(--bg-panel);border:1px solid var(--line);border-radius:9px;
+    color:var(--text);font-family:var(--ui);font-size:12.5px;padding:9px 12px;resize:none;outline:none;line-height:1.5;box-sizing:border-box}
+  .vox-ctrl-area:focus{border-color:var(--accent)}
+  .vox-audio-row{display:flex;gap:8px;align-items:center;margin-top:10px}
+  .vox-audio-name{flex:1;background:var(--bg-panel);border:1px solid var(--line);border-radius:8px;
+    padding:8px 11px;font-size:12px;color:var(--text-faint);font-family:var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vox-play-btn{background:none;border:1px solid var(--line);border-radius:8px;width:32px;height:32px;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-dim);flex:none}
+  .vox-play-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .vox-browse-btn{background:var(--bg-panel);border:1px solid var(--line);border-radius:8px;
+    font-family:var(--ui);font-size:12px;padding:7px 13px;cursor:pointer;color:var(--text);
+    display:inline-flex;align-items:center;gap:6px;flex:none}
+  .vox-browse-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* ── Voice Changer Modal ── */
+  .vc-modal{display:none;position:fixed;inset:0;background:rgba(3,6,14,.72);z-index:300;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+  .vc-modal.open{display:flex}
+  .vc-box{background:var(--bg-panel);border:1px solid var(--line);border-radius:18px;padding:0;width:540px;max-width:96vw;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 32px 80px rgba(0,0,0,.7)}
+  .vc-hdr{display:flex;align-items:center;gap:10px;padding:18px 20px 14px;border-bottom:1px solid var(--line)}
+  .vc-hdr-ic{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#5a4bd1);display:grid;place-items:center;flex:none}
+  .vc-hdr-ic svg{width:18px;height:18px;color:#fff}
+  .vc-hdr h3{font-family:var(--ui);font-size:15px;font-weight:700;flex:1}
+  .vc-hdr-sub{font-family:var(--ui);font-size:11.5px;color:var(--text-faint);margin-top:1px}
+  .vc-x{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--text-dim);font-size:18px;display:grid;place-items:center;cursor:pointer}
+  .vc-x:hover{color:var(--text);border-color:var(--accent)}
+  .vc-body{flex:1;overflow-y:auto;padding:16px 20px}
+  .vc-section-lbl{font-family:var(--ui);font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+  .vc-section-lbl::after{content:'';flex:1;height:1px;background:var(--line)}
+  .vc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+  .vc-card{background:var(--bg-panel-2);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;transition:.14s;position:relative}
+  .vc-card:hover{border-color:var(--accent-2);background:rgba(108,92,231,.08)}
+  .vc-card.sel{border-color:var(--accent);background:rgba(108,92,231,.13);box-shadow:0 0 0 1px var(--accent)}
+  .vc-card-top{display:flex;align-items:center;gap:9px;margin-bottom:5px}
+  .vc-avatar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:14px}
+  .vc-avatar.f{background:linear-gradient(135deg,#e84393,#ff6b9d)}
+  .vc-avatar.m{background:linear-gradient(135deg,#3b82f6,#6c5ce7)}
+  .vc-card-name{font-family:var(--ui);font-weight:700;font-size:13px;flex:1}
+  .vc-card-desc{font-size:11.5px;color:var(--text-faint);font-family:var(--kh)}
+  .vc-card-badge{font-family:var(--ui);font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:20px;letter-spacing:.05em}
+  .vc-card-badge.f{background:rgba(232,67,147,.15);color:#e84393}
+  .vc-card-badge.m{background:rgba(59,130,246,.15);color:#3b82f6}
+  .vc-prev-btn{position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--bg-panel);color:var(--text-dim);display:grid;place-items:center;transition:.13s;cursor:pointer;z-index:2}
+  .vc-prev-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(108,92,231,.1)}
+  .vc-prev-btn.playing{border-color:var(--green);color:var(--green);animation:pulse-ring .8s infinite}
+  .vc-prev-btn svg{width:11px;height:11px}
+  @keyframes pulse-ring{0%,100%{box-shadow:0 0 0 0 rgba(34,199,155,.5)}50%{box-shadow:0 0 0 5px rgba(34,199,155,0)}}
+  .vc-preview-row{background:var(--bg-input);border:1px solid var(--line);border-radius:11px;padding:11px 14px;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+  .vc-preview-row input{flex:1;background:transparent;border:none;color:var(--text);font-family:var(--kh);font-size:13px;outline:none}
+  .vc-preview-row input::placeholder{color:var(--text-faint)}
+  .vc-preview-row .vc-test-btn{font-family:var(--ui);font-size:12px;font-weight:600;padding:7px 14px;border-radius:8px;border:1px solid var(--accent);background:rgba(108,92,231,.15);color:var(--accent-2);cursor:pointer;white-space:nowrap;transition:.13s;display:flex;align-items:center;gap:6px}
+  .vc-preview-row .vc-test-btn:hover{background:var(--accent);color:#fff}
+  .vc-preview-row .vc-test-btn svg{width:13px;height:13px}
+  .vc-footer{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:9px;justify-content:flex-end}
+  .vc-scope{display:flex;align-items:center;gap:7px;font-family:var(--ui);font-size:12px;color:var(--text-dim);margin-right:auto}
+  .vc-scope select{background:var(--bg-input);border:1px solid var(--line);color:var(--text);font-family:var(--ui);font-size:12px;padding:6px 10px;border-radius:8px;outline:none;cursor:pointer}
+  .vc-scope select:focus{border-color:var(--accent)}
+  /* voice changer trigger button in toolbar */
+  .vc-open-btn{display:inline-flex;align-items:center;gap:6px;font-family:var(--ui);font-size:12px;font-weight:600;
+    padding:6px 12px;border-radius:8px;border:1px solid var(--accent);background:rgba(108,92,231,.12);
+    color:var(--accent-2);cursor:pointer;transition:.13s;white-space:nowrap}
+  .vc-open-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent-2)}
+  .vc-open-btn svg{width:13px;height:13px}
+</style>
+</head>
+<body>
+
+<!-- ===================== TOP BAR ===================== -->
+<div class="topbar">
+  <div class="logo"></div>
+  <div class="brand">
+    <h1>DAI Dubber <span class="pro">◆ PRO</span></h1>
+    <div class="sub"><small>Khmer Edition Workspace · PRO</small></div>
+  </div>
+  <div class="right">
+    <button class="ic" id="queueBtn" title="Queue">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="14" y2="6"/><line x1="3" y1="12" x2="14" y2="12"/><line x1="3" y1="18" x2="10" y2="18"/><path d="M16 9l5 3-5 3z" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <button class="ic" id="themeBtn" title="Theme">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg>
+    </button>
+    <button class="ic" id="setBtn" title="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ===================== APP ===================== -->
+<div class="app">
+
+  <!-- ========== SIDEBAR ========== -->
+  <div class="side">
+    <div class="filehdr">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>
+      <span id="fileName">មិនទាន់មាន Video</span>
+    </div>
+
+    <!-- video edit toolbar -->
+    <div class="vp-toolbar" id="vpToolbar">
+      <button class="vp-tb-btn" title="Flip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l4-4M3 7l4 4M3 7h13a4 4 0 010 8h-3"/></svg>
+      </button>
+      <button class="vp-tb-btn" title="Reorder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3v18M7 3l-3 3M7 3l3 3M17 21V3M17 21l-3-3M17 21l3-3"/></svg>
+      </button>
+      <button class="vp-tb-btn" title="Crop">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2v14a2 2 0 002 2h14M18 22V8a2 2 0 00-2-2H2"/></svg>
+      </button>
+      <button class="vp-tb-btn" title="Rotate">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0115-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 01-15 6.7L3 16"/></svg>
+      </button>
+      <div class="vp-tb-sep"></div>
+      <button class="vp-tb-btn" title="Text">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></svg>
+      </button>
+      <button class="vp-tb-btn" title="Sticker">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>
+      </button>
+      <button class="vp-tb-btn" title="Frames">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5M17 9h5M2 15h5M17 15h5"/></svg>
+      </button>
+      <div class="vp-tb-sep"></div>
+      <button class="vp-tb-btn" title="AI Enhance">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.8L18 9l-4.2 1.2L12 15l-1.8-4.8L6 9l4.2-1.2zM19 14l.9 2.4L22 17l-2.1.6L19 20l-.9-2.4L16 17l2.1-.6z"/></svg>
+      </button>
+      <button class="vp-tb-btn" title="Layout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M13 13h5v5h-5z"/></svg>
+      </button>
+    </div>
+
+    <div class="vstage no-cc" id="stage">
+      <div class="vempty" id="vempty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>
+        ផ្ទុក Video ដើម្បីចាប់ផ្តើម<br>(MP4, MOV, AVI, WEBM)
+      </div>
+      <video id="video" playsinline style="display:none"></video>
+      <div class="vcap" id="vcap"></div>
+      <button class="ph" id="phBtn" style="display:none">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+    </div>
+
+    <div class="scrub">
+      <div class="timerow"><span id="curT">00:00.00</span><span id="durT">00:00.00</span></div>
+      <input type="range" id="seek" min="0" max="100" value="0" step="0.1">
+      <div class="pcontrols">
+        <button class="pbtn" id="ppBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+        <button class="pbtn stop" id="stopBtn"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+        <div class="vol">
+          <button class="pbtn" id="ccBtn" title="Captions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 12h3M14 12h3"/></svg></button>
+          <input type="range" id="vol" min="0" max="1" step="0.05" value="1">
+          <svg viewBox="0 0 24 24" width="18" fill="currentColor" style="color:var(--text-dim)"><path d="M11 5L6 9H3v6h3l5 4zM16 8a5 5 0 010 8"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Workspace Tools -->
+    <div class="wt-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Workspace Tools
+    </div>
+    <div class="tools">
+      <button class="tool" id="loadVideoBtn">
+        <svg class="c-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h6l2 2h8v12H4z"/></svg>
+        <span>Load Video</span>
+      </button>
+      <input type="file" id="fileV" accept="video/*,audio/*">
+      <button class="tool" id="loadBgmBtn">
+        <svg class="c-pink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <span id="bgmLabel">Load BGM</span>
+      </button>
+      <input type="file" id="fileBgm" accept="audio/*">
+      <button class="tool" id="isolateBgmTool">
+        <svg class="c-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h3l3-8 6 16 3-8h3"/></svg>
+        <span id="isolateLabel">Isolate BGM</span>
+      </button>
+      <button class="tool on" id="muteTool">
+        <svg id="muteIcon" class="c-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 9v3a3 3 0 005.1 2.1M15 9.3V5a3 3 0 00-5.9-.7"/><path d="M19 10v2a7 7 0 01-.6 2.8M12 19v3M8 23h8M2 2l20 20"/></svg>
+        <span id="muteLabel">Audio Muted</span>
+      </button>
+      <button class="tool" id="exportSrtBtn">
+        <svg class="c-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+        <span>Export SRT</span>
+      </button>
+      <button class="tool" id="importSrtBtn">
+        <svg class="c-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6v20h12V8z"/><path d="M14 2v6h6"/></svg>
+        <span>Import (SRT)</span>
+      </button>
+      <input type="file" id="fileSrt" accept=".srt,.vtt,.txt">
+      <button class="tool dashed" id="blurBoxBtn">
+        <svg class="c-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+        <span>Add Blur Box (Censor)</span>
+      </button>
+      <div class="subsize-row">
+        <div class="subsize-top">
+          <span class="lab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></svg>
+            Subtitle Size
+          </span>
+          <span class="val" id="subSizeV">22px</span>
+        </div>
+        <input type="range" id="subSize" min="12" max="120" value="22">
+      </div>
+      <button class="tool full purple" id="finalRenderBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M8 4v16M16 4v16M2 10h6M16 10h6M2 14h6M16 14h6"/></svg>
+        <span>Final Render</span>
+      </button>
+      <button class="tool full danger" id="clearAllBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>
+        <span>Clear All Data</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========== RESIZER (drag left/right) ========== -->
+  <div class="resizer" id="resizer" title="អូសដើម្បីប្ដូរទំហំ"></div>
+
+  <!-- ========== MAIN ========== -->
+  <div class="main">
+    <!-- Subtitle Data -->
+    <div class="card">
+      <!-- Toolbar -->
+      <div class="sub-toolbar">
+        <div class="sub-toolbar-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6v20h12V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>
+          Subtitle Data
+        </div>
+        <button class="tb-btn" id="tbAddText">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Text
+        </button>
+        <button class="tb-btn" id="tbEdit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Edit
+        </button>
+        <button class="tb-btn danger" id="tbDelete">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          Delete
+        </button>
+        <div class="tb-sep"></div>
+        <button class="tb-btn" id="tbFindReplace">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Find &amp; Replace
+        </button>
+        <div class="tb-voices">
+          <span>Set voice to:</span>
+          <select class="tb-voice-sel" id="tbVoiceSel">
+            <option value="male">🎙 Male</option>
+            <option value="female">🎙 Female</option>
+          </select>
+          <button class="btn green" id="tbApplyVoice" style="font-size:12px;padding:7px 16px;border-radius:9px;gap:6px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="20 6 9 17 4 12"/></svg>
+            Apply
+          </button>
+          <button class="vc-open-btn" id="vcOpenBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 013 3v6a3 3 0 01-6 0V5a3 3 0 013-3z"/><path d="M5 11a7 7 0 0014 0"/><circle cx="17" cy="18" r="4"/><path d="M17 16v2l1 1"/></svg>
+            ប្ដូរ AI Voice
+          </button>
+        </div>
+      </div>
+      <!-- Table -->
+      <div class="table" style="border-top:none;border-radius:0 0 16px 16px">
+        <div class="thead">
+          <div><input type="checkbox" id="checkAll"></div>
+          <div>Start</div><div>End</div><div>Khmer Text (Editable)</div><div>Voice Profile</div><div>Audio Status</div>
+        </div>
+        <div class="tbody" id="tbody">
+          <div class="table-empty" id="tableEmpty">No subtitles available. Upload a video and import or transcribe.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Find & Replace modal -->
+    <div class="fr-modal" id="frModal">
+      <div class="fr-box">
+        <h3>Find &amp; Replace</h3>
+        <div class="fr-row"><label>Find</label><input id="frFind" placeholder="Text to find..."></div>
+        <div class="fr-row"><label>Replace with</label><input id="frReplace" placeholder="Replace with..."></div>
+        <div class="fr-actions">
+          <button class="tb-btn" id="frCancel">Cancel</button>
+          <button class="btn green" id="frApply" style="font-size:13px;padding:8px 18px">Replace All</button>
+        </div>
+      </div>
+    </div>
+
+
+
+    <!-- Timeline Editor -->
+    <div class="card tl-card">
+      <!-- Single toolbar row -->
+      <div class="tl-bar">
+        <span class="lbl">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          Timeline Editor
+        </span>
+        <div class="tl-divider"></div>
+        <div class="zoom">ZOOM: <input type="range" id="zoom" min="40" max="400" value="100"> <span id="zoomV" class="tl-slider-val">100%</span></div>
+        <div class="tl-spacer"></div>
+        <select class="tl-lang-sel" id="tlLang">
+          <option value="km">🇰🇭 Khmer</option>
+          <option value="en">🇺🇸 English</option>
+          <option value="zh">🇨🇳 Chinese</option>
+          <option value="ja">🇯🇵 Japanese</option>
+          <option value="ko">🇰🇷 Korean</option>
+          <option value="th">🇹🇭 Thai</option>
+        </select>
+        <button class="btn-tl btn-tl-ghost" id="btnTranscribe">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 013 3v6a3 3 0 01-6 0V5a3 3 0 013-3z"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>
+          Transcribe
+        </button>
+        <button class="btn-tl btn-tl-amber" id="autoFitBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          Auto-Fit: Weak
+        </button>
+        <button class="btn-tl btn-tl-ghost-dim" id="genAudioBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg>
+          Generate Selected Audio
+        </button>
+      </div>
+      <!-- Hidden speed/vol for JS compat -->
+      <input type="range" id="tlSpeed" min="50" max="200" value="100" style="display:none">
+      <input type="range" id="tlVol" min="0" max="100" value="100" style="display:none">
+      <span id="tlSpeedV" style="display:none">1.0x</span>
+      <span id="tlVolV" style="display:none">1.0</span>
+      <span class="tl-count" id="tlCount" style="display:none"></span>
+      <!-- Tracks area (no ruler) -->
+      <div class="timeline" id="timeline">
+        <div class="ruler" id="ruler"></div>
+        <div class="tracks-wrap" id="tracksWrap">
+          <div class="playhead-overlay playhead" id="phT" style="left:0;display:none"></div>
+          <div class="track">
+            <div class="tlabel">
+              T1
+              <svg viewBox="0 0 24 24" width="11" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2"/></svg>
+              <svg viewBox="0 0 24 24" width="11" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>
+            </div>
+            <div class="lane" id="laneT"></div>
+          </div>
+          <div class="track">
+            <div class="tlabel">
+              A1
+              <svg viewBox="0 0 24 24" width="11" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2"/></svg>
+              <svg viewBox="0 0 24 24" width="11" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/></svg>
+            </div>
+            <div class="lane" id="laneA"></div>
+          </div>
+          <div class="track" id="bgmTrack" style="display:none">
+            <div class="tlabel" style="font-size:10px">
+              A2
+              <svg viewBox="0 0 24 24" width="11" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2"/></svg>
+            </div>
+            <div class="lane" id="laneBgm" style="background:linear-gradient(90deg,#7c3aed22,#6d28d9cc);border-color:#7c3aed55">
+              <div id="bgmLabel" style="position:absolute;inset:0;display:flex;align-items:center;padding:0 12px;
+                font-family:var(--ui);font-size:11px;color:#c4b5fd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== STATUS BAR ===================== -->
+<div class="statusbar">
+  <span class="ok" id="sysStatus">System Ready</span>
+  <span id="projStatus">Project: —</span>
+  <span class="r">Memory Usage: Normal</span>
+</div>
+
+<!-- ===================== SETTINGS MODAL ===================== -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <!-- Header -->
+    <div class="modal-h">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      <h2>Preferences</h2>
+      <button class="x" id="closeSettingsX">×</button>
+    </div>
+
+    <!-- Body: sidebar + content -->
+    <div class="modal-body">
+
+      <!-- Sidebar nav -->
+      <nav class="pref-sidebar">
+        <button class="pref-nav-btn active" data-tab="general">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          General
+        </button>
+        <button class="pref-nav-btn" data-tab="theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg>
+          Theme
+        </button>
+        <button class="pref-nav-btn" data-tab="apikeys">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          API Keys
+        </button>
+        <button class="pref-nav-btn" data-tab="shortcuts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M10 14h4M18 14h.01"/></svg>
+          Shortcuts
+        </button>
+        <button class="pref-nav-btn" data-tab="statistics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Statistics
+        </button>
+        <button class="pref-nav-btn" data-tab="voxcmp">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
+          VoxCMP2 AI
+        </button>
+        <button class="pref-nav-btn" data-tab="about">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          About
+        </button>
+      </nav>
+
+      <!-- Content panels -->
+      <div class="pref-content">
+
+        <!-- General -->
+        <div class="pref-panel active" id="tab-general">
+          <div class="pref-panel-title">General Settings</div>
+          <div class="pref-panel-sub">Models, Hardware, and File Paths.</div>
+
+          <!-- Gemini AI Model -->
+          <div class="set-sec">
+            <div class="gs-head"><span class="gs-title">Gemini AI Model</span></div>
+            <div class="gs-sel">
+              <select class="fld" id="setModel" style="display:none">
+                <option value="gemini-3.5-flash">Gemini 3.5 Flash (Frontier Speed)</option>
+                <option value="gemini-3.1-pro">Gemini 3.1 Pro</option>
+                <option value="gemini-3-flash">Gemini 3 Flash</option>
+                <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash Lite</option>
+                <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+                <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+              </select>
+              <div class="mdl-dd" id="modelDD">
+                <button type="button" class="mdl-trigger" id="modelTrigger">
+                  <span class="mdl-tg-left">
+                    <span class="mdl-ic c-blue" id="modelTriggerIc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/><path d="M4.5 19.5c1.5-3 4-5.5 7-7M14 4c2.5 0 4 1.5 4 4-1.8.4-3.2 1.2-4.3 2.3C12.6 11.4 11.8 12.8 11.4 14.6 7.5 14 6 12.5 6 10c0-3.3 3.7-6 8-6z"/></svg></span>
+                    <span id="modelTriggerLabel">Gemini 3.5 Flash (Frontier Speed)</span>
+                  </span>
+                  <svg class="mdl-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+                <div class="mdl-menu" id="modelMenu">
+                  <div class="mdl-group">Latest Generation (Gemini 3.5)</div>
+                  <button type="button" class="mdl-opt" data-val="gemini-3.5-flash" data-label="Gemini 3.5 Flash (Frontier Speed)">
+                    <span class="mdl-ic c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/><path d="M14 4c2.5 0 4 1.5 4 4-1.8.4-3.2 1.2-4.3 2.3C12.6 11.4 11.8 12.8 11.4 14.6 7.5 14 6 12.5 6 10c0-3.3 3.7-6 8-6z"/></svg></span>
+                    <span class="mdl-name">Gemini 3.5 Flash</span>
+                    <span class="mdl-badge new">New</span>
+                  </button>
+                  <div class="mdl-group">Generation (Gemini 3)</div>
+                  <button type="button" class="mdl-opt" data-val="gemini-3.1-pro" data-label="Gemini 3.1 Pro">
+                    <span class="mdl-ic c-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.8L18 9l-4.2 1.2L12 15l-1.8-4.8L6 9l4.2-1.2z"/><path d="M19 14l.7 1.9L21.5 16.5l-1.8.6L19 19l-.7-1.9L16.5 16.5l1.8-.6z"/></svg></span>
+                    <span class="mdl-name">Gemini 3.1 Pro</span>
+                    <span class="mdl-badge muted">Most Intelligent</span>
+                  </button>
+                  <button type="button" class="mdl-opt" data-val="gemini-3-flash" data-label="Gemini 3 Flash">
+                    <span class="mdl-ic c-amber"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+                    <span class="mdl-name">Gemini 3 Flash</span>
+                    <span class="mdl-badge green">Default</span>
+                  </button>
+                  <button type="button" class="mdl-opt" data-val="gemini-3.1-flash-lite" data-label="Gemini 3.1 Flash Lite">
+                    <span class="mdl-ic c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-3M12 5V3M5 6l1.5 1.5"/></svg></span>
+                    <span class="mdl-name">Gemini 3.1 Flash Lite</span>
+                    <span class="mdl-badge muted">Fastest</span>
+                  </button>
+                  <div class="mdl-group">Stable Generation (Gemini 2.5)</div>
+                  <button type="button" class="mdl-opt" data-val="gemini-2.5-pro" data-label="Gemini 2.5 Pro">
+                    <span class="mdl-ic c-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span>
+                    <span class="mdl-name">Gemini 2.5 Pro</span>
+                    <span class="mdl-badge muted">Advanced Reasoning</span>
+                  </button>
+                  <button type="button" class="mdl-opt" data-val="gemini-2.5-flash" data-label="Gemini 2.5 Flash">
+                    <span class="mdl-ic c-pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4.5v9L12 22l-8-6.5v-9z"/><circle cx="12" cy="11" r="3"/></svg></span>
+                    <span class="mdl-name">Gemini 2.5 Flash</span>
+                    <span class="mdl-badge muted">Standard</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <p class="gs-desc">Select the engine used for video transcription and translation.</p>
+          </div>
+
+          <!-- Hardware Acceleration -->
+          <div class="set-sec">
+            <div class="gs-head"><span class="gs-title">Hardware Acceleration (Vocal Removal)</span></div>
+            <div class="gs-radios">
+              <label class="gs-radio"><input type="radio" name="hwaccel" id="hwGpu" checked> Use GPU (Faster)</label>
+              <label class="gs-radio"><input type="radio" name="hwaccel" id="hwCpu"> Use CPU (Safe Mode)</label>
+            </div>
+            <p class="gs-desc">If the "Isolate BGM" tool crashes or gets stuck, switch this to "Use CPU".</p>
+          </div>
+
+          <!-- Final Video Rendering -->
+          <div class="set-sec">
+            <div class="gs-head">
+              <span class="gs-title">Final Video Rendering (FFmpeg)</span>
+              <span class="gs-badge" id="gpuBadge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>
+                GeForce RTX 4060 Laptop
+              </span>
+            </div>
+            <div class="gs-cards">
+              <div class="gs-card" id="encCpu" data-enc="cpu">
+                <div class="gs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg></div>
+                <div class="gs-cbody">
+                  <div class="gs-cname">Iris Xe Graphics</div>
+                  <div class="gs-cdesc">High compatibility, slower render times. Uses CPU.</div>
+                </div>
+                <div class="gs-cradio"></div>
+              </div>
+              <div class="gs-card sel" id="encGpu" data-enc="gpu">
+                <div class="gs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+                <div class="gs-cbody">
+                  <div class="gs-cname">GeForce RTX 4060 Laptop</div>
+                  <div class="gs-cdesc">Auto-detects NVENC/AMF/QSV for 5x-10x faster export speeds.</div>
+                </div>
+                <div class="gs-cradio"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Concurrent Audio Generation -->
+          <div class="set-sec">
+            <div class="gs-head">
+              <span class="gs-title">Concurrent Audio Generation</span>
+              <span class="gs-badge" id="threadsBadge">9 Threads</span>
+            </div>
+            <div class="gs-slider-row">
+              <span class="gs-sic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+              <input type="range" id="setThreads" min="1" max="16" value="9">
+            </div>
+            <p class="gs-desc">How many audio files to generate at the exact same time. Higher is faster, but uses more network/CPU.</p>
+          </div>
+
+          <!-- Generated Audio Temp Path -->
+          <div class="set-sec">
+            <div class="gs-head"><span class="gs-title">Generated Audio Temp Path</span></div>
+            <div class="gs-path">
+              <input class="fld" id="setTemp" value="C:\Temp\AIDubber">
+              <button class="btn-outline" id="browseTemp">Browse...</button>
+            </div>
+            <p class="gs-desc">Folder where edge-tts temporary audio files will be saved.</p>
+          </div>
+
+          <!-- Save Path -->
+          <div class="set-sec">
+            <div class="gs-head"><span class="gs-title">Save Path (For Exported Video)</span></div>
+            <div class="gs-path">
+              <input class="fld" id="setSave" value="C:\Export\AIDubber">
+              <button class="btn-outline" id="browseSave">Browse...</button>
+            </div>
+            <p class="gs-desc">The exact folder path on your computer where the rendered video will be saved.</p>
+          </div>
+
+          <!-- Storage & Cache -->
+          <div class="set-sec">
+            <div class="gs-head"><span class="gs-title">Storage &amp; Cache</span></div>
+            <div class="gs-store-card">
+              <div class="gs-store-info">
+                <div class="gs-sname">Clear Application Cache</div>
+                <div class="gs-sdesc">Frees up disk space by deleting temporary audio extraction and vocal isolation files.</div>
+                <div class="gs-hl amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg><span id="junkSize">Junk Files: 7428.61 MB</span></div>
+              </div>
+              <button class="btn-danger-outline" id="clearCacheBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>
+                Clear Cache
+              </button>
+            </div>
+            <div class="gs-store-card">
+              <div class="gs-store-info">
+                <div class="gs-sname">Application Logs</div>
+                <div class="gs-sdesc">Open the logs folder to view server, update, and error reports. Send these to the developer for bug reports.</div>
+                <div class="gs-hl purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg><span>/logs/server_console.log · application_errors.log · updater.log</span></div>
+              </div>
+              <button class="btn-purple-outline" id="openLogsBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+                Open Logs
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Theme -->
+        <div class="pref-panel" id="tab-theme">
+          <div class="thm-head">
+            <div>
+              <div class="pref-panel-title">Theme Customization</div>
+              <div class="pref-panel-sub" style="margin-bottom:0">Pick a preset or customize individual colors below.</div>
+            </div>
+            <button class="btn-outline" id="resetThemeBtn">Reset Defaults</button>
+          </div>
+
+          <div style="margin-bottom:22px">
+            <div class="thm-section-label">Preset Themes</div>
+            <select class="fld" id="themePreset">
+              <option value="">Select a preset...</option>
+              <option value="midnight">🌌 Midnight Slate</option>
+              <option value="indigo">🔮 Indigo Galaxy</option>
+              <option value="emerald">🌿 Emerald Night</option>
+              <option value="crimson">🌹 Crimson Dark</option>
+              <option value="mono">⬛ Mono Graphite</option>
+            </select>
+          </div>
+
+          <div class="thm-grid">
+            <div class="thm-field"><span class="thm-label">BG Base</span><div class="thm-row"><label class="thm-sw"><input type="color" id="tkBgBase" value="#020617"></label><input type="text" class="thm-hex" id="tkBgBaseHex" value="#020617"></div></div>
+            <div class="thm-field"><span class="thm-label">BG Panel</span><div class="thm-row"><label class="thm-sw"><input type="color" id="tkBgPanel" value="#0F172A"></label><input type="text" class="thm-hex" id="tkBgPanelHex" value="#0F172A"></div></div>
+            <div class="thm-field"><span class="thm-label">BG Hover</span><div class="thm-row"><label class="thm-sw"><input type="color" id="tkBgHover" value="#1E293B"></label><input type="text" class="thm-hex" id="tkBgHoverHex" value="#1E293B"></div></div>
+            <div class="thm-field"><span class="thm-label">Border Color</span><div class="thm-row"><label class="thm-sw"><input type="color" id="tkBorder" value="#1E293B"></label><input type="text" class="thm-hex" id="tkBorderHex" value="#1E293B"></div></div>
+            <div class="thm-field"><span class="thm-label">Border Light</span><div class="thm-row"><label class="thm-sw"><input type="color" id="tkBorderL" value="#334155"></label><input type="text" class="thm-hex" id="tkBorderLHex" value="#334155"></div></div>
+            <div class="thm-field"><span class="thm-label">Text Bright</span><div class="thm-row"><label class="thm-sw"><input type="color" id="tkTextBright" value="#F8FAFC"></label><input type="text" class="thm-hex" id="tkTextBrightHex" value="#F8FAFC"></div></div>
+            <div class="thm-field"><span class="thm-label">Text Primary</span><div class="thm-row"><label class="thm-sw"><input type="color" id="tkTextPrim" value="#CBD5E1"></label><input type="text" class="thm-hex" id="tkTextPrimHex" value="#CBD5E1"></div></div>
+            <div class="thm-field"><span class="thm-label">Text Secondary</span><div class="thm-row"><label class="thm-sw"><input type="color" id="tkTextSec" value="#94A3B8"></label><input type="text" class="thm-hex" id="tkTextSecHex" value="#94A3B8"></div></div>
+            <div class="thm-field"><span class="thm-label">Text Muted</span><div class="thm-row"><label class="thm-sw"><input type="color" id="tkTextMuted" value="#64748B"></label><input type="text" class="thm-hex" id="tkTextMutedHex" value="#64748B"></div></div>
+            <div class="thm-field"><span class="thm-label">Accent Primary</span><div class="thm-row"><label class="thm-sw"><input type="color" id="tkAccent" value="#4F46E5"></label><input type="text" class="thm-hex" id="tkAccentHex" value="#4F46E5"></div></div>
+            <div class="thm-field"><span class="thm-label">Accent Text</span><div class="thm-row"><label class="thm-sw"><input type="color" id="tkAccentTxt" value="#818CF8"></label><input type="text" class="thm-hex" id="tkAccentTxtHex" value="#818CF8"></div></div>
+          </div>
+        </div>
+
+        <!-- API Keys -->
+        <div class="pref-panel" id="tab-apikeys">
+          <div class="pref-panel-title">API Keys</div>
+          <div class="pref-panel-sub">Add your Gemini API keys. Multiple keys enable automatic failover.</div>
+          <div class="set-sec">
+            <h3>Gemini API Keys (Failover Setup)</h3>
+            <div class="keyrow">
+              <input class="fld" id="keyInput" placeholder="AIzaSy...">
+              <button class="addk" id="addKeyBtn">+</button>
+            </div>
+            <div class="keylist" id="keyList">No API Keys added. Transcription will not work.</div>
+            <p class="desc">Keys are saved locally in your browser. If a key hits rate limits or fails, the system automatically tries the next one. Get a free key at <a href="https://aistudio.google.com" target="_blank" style="color:var(--accent)">aistudio.google.com</a>.</p>
+          </div>
+        </div>
+
+        <!-- Shortcuts -->
+        <div class="pref-panel" id="tab-shortcuts">
+          <div class="pref-panel-title">Keyboard Shortcuts</div>
+          <div class="pref-panel-sub">Master your workflow with these power-user hotkeys.</div>
+
+          <div class="sc-group">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z" fill="currentColor" stroke="none"/></svg>
+            Playback
+          </div>
+          <div class="sc-grid">
+            <div class="sc-item"><span class="sc-name">Play / Pause</span><span class="sc-keys"><kbd class="kbd">Space</kbd></span></div>
+            <div class="sc-item"><span class="sc-name">Toggle Mute</span><span class="sc-keys"><kbd class="kbd">M</kbd></span></div>
+            <div class="sc-item"><span class="sc-name">Skip Back 5s</span><span class="sc-keys"><kbd class="kbd">←</kbd></span></div>
+            <div class="sc-item"><span class="sc-name">Skip Forward 5s</span><span class="sc-keys"><kbd class="kbd">→</kbd></span></div>
+            <div class="sc-item"><span class="sc-name">Jump to Next Subtitle</span><span class="sc-keys"><kbd class="kbd">Shift</kbd><kbd class="kbd">→</kbd></span></div>
+            <div class="sc-item"><span class="sc-name">Jump to Prev Subtitle</span><span class="sc-keys"><kbd class="kbd">Shift</kbd><kbd class="kbd">←</kbd></span></div>
+          </div>
+
+          <div class="sc-group">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Editing
+          </div>
+          <div class="sc-grid">
+            <div class="sc-item"><span class="sc-name">Undo</span><span class="sc-keys"><kbd class="kbd">Ctrl</kbd><kbd class="kbd">Z</kbd></span></div>
+            <div class="sc-item"><span class="sc-name">Select All</span><span class="sc-keys"><kbd class="kbd">Ctrl</kbd><kbd class="kbd">A</kbd></span></div>
+            <div class="sc-item"><span class="sc-name">Deselect All</span><span class="sc-keys"><kbd class="kbd">Esc</kbd></span></div>
+            <div class="sc-item"><span class="sc-name">Delete Selected</span><span class="sc-keys"><kbd class="kbd">Del</kbd></span></div>
+            <div class="sc-item"><span class="sc-name">Multi-Select</span><span class="sc-keys"><kbd class="kbd">Ctrl + Click</kbd></span></div>
+            <div class="sc-item"><span class="sc-name">Generate Selected Line</span><span class="sc-keys"><kbd class="kbd">Ctrl</kbd><kbd class="kbd">Enter</kbd></span></div>
+          </div>
+
+          <div class="sc-group">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2" fill="var(--bg-panel)"/><circle cx="15" cy="12" r="2" fill="var(--bg-panel)"/><circle cx="8" cy="17" r="2" fill="var(--bg-panel)"/></svg>
+            Timeline
+          </div>
+          <div class="sc-grid">
+            <div class="sc-item"><span class="sc-name">Zoom In Timeline</span><span class="sc-keys"><kbd class="kbd">Ctrl</kbd><kbd class="kbd">+</kbd></span></div>
+            <div class="sc-item"><span class="sc-name">Zoom Out Timeline</span><span class="sc-keys"><kbd class="kbd">Ctrl</kbd><kbd class="kbd">−</kbd></span></div>
+          </div>
+
+          <div class="sc-tip">
+            <span class="sc-tip-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7c.6.5 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.6 1-2.1A7 7 0 0012 2z"/></svg></span>
+            <p>Shortcuts are disabled when typing in an input or text field. <span class="hl">Shift + ← / →</span> jumps playback directly to the previous or next subtitle cue point.</p>
+          </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="pref-panel" id="tab-statistics">
+          <div class="pref-panel-title">Statistics</div>
+          <div class="pref-panel-sub">Usage statistics for this session.</div>
+          <div class="set-sec">
+            <h3>Session Stats</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px" id="statsGrid">
+              <div style="background:var(--bg-input);border:1px solid var(--line);border-radius:12px;padding:14px">
+                <div style="font-size:22px;font-weight:700;font-family:var(--ui)" id="statSubs">0</div>
+                <div style="font-size:11px;color:var(--text-faint);margin-top:4px">Total Subtitles</div>
+              </div>
+              <div style="background:var(--bg-input);border:1px solid var(--line);border-radius:12px;padding:14px">
+                <div style="font-size:22px;font-weight:700;font-family:var(--ui)" id="statDone">0</div>
+                <div style="font-size:11px;color:var(--text-faint);margin-top:4px">Audio Generated</div>
+              </div>
+              <div style="background:var(--bg-input);border:1px solid var(--line);border-radius:12px;padding:14px">
+                <div style="font-size:22px;font-weight:700;font-family:var(--ui)" id="statKeys">0</div>
+                <div style="font-size:11px;color:var(--text-faint);margin-top:4px">API Keys</div>
+              </div>
+              <div style="background:var(--bg-input);border:1px solid var(--line);border-radius:12px;padding:14px">
+                <div style="font-size:22px;font-weight:700;font-family:var(--ui)" id="statVoices">0</div>
+                <div style="font-size:11px;color:var(--text-faint);margin-top:4px">Voices Available</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VoxCMP2 AI -->
+        <div class="pref-panel" id="tab-voxcmp">
+          <div class="pref-panel-title">VoxCMP2 AI</div>
+          <div class="pref-panel-sub">Configure AI voice cloning profiles and output settings.</div>
+          <div class="set-sec">
+            <div class="toggle-row">
+              <div class="toggle-row-info">
+                <strong>Enable VoxCMP2 AI</strong>
+                <span>Use VoxCMP2 for voice cloning during audio generation.</span>
+              </div>
+              <label class="tog"><input type="checkbox" id="togVox"><span class="tog-sl"></span></label>
+            </div>
+            <div class="toggle-row" style="margin-top:8px">
+              <div class="toggle-row-info">
+                <strong>Auto Start on Launch</strong>
+                <span>Automatically start the VoxCPM2 server when the app opens.</span>
+              </div>
+              <label class="tog"><input type="checkbox" id="togVoxAuto"><span class="tog-sl"></span></label>
+            </div>
+          </div>
+          <div class="set-sec">
+            <h3>Server URL</h3>
+            <div class="url-row">
+              <input class="fld" id="voxUrl" value="http://localhost:8808/" placeholder="http://localhost:8808/">
+              <button class="btn-outline" id="voxTestBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                Test Connect
+              </button>
+            </div>
+          </div>
+          <div class="set-sec">
+            <h3>Python Server Path</h3>
+            <div class="url-row">
+              <input class="fld" id="voxPath" value="E:\Document\DAI Dubber\dai-d" placeholder="Path to app.py folder...">
+              <button class="btn-outline" id="voxBrowseBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+                Browse
+              </button>
+              <button class="btn-start" id="voxStartBtn">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13"><path d="M5 3l14 9-14 9V3z"/></svg>
+                Start Server
+              </button>
+            </div>
+            <p class="desc">Path to the <code style="font-family:var(--mono);background:var(--bg-input);padding:1px 5px;border-radius:4px">app.py</code> file used by the VoxCMP2 Python server.</p>
+          </div>
+
+          <!-- Voice Profiles -->
+          <div class="set-sec">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+              <h3 style="margin:0">Voice Profiles</h3>
+              <button class="btn-start" id="voxAddProfileBtn" style="font-size:12px;padding:7px 13px">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Add Profile
+              </button>
+            </div>
+            <div id="voxProfileList"></div>
+          </div>
+
+          <!-- Risks & Limitations -->
+          <div class="set-sec vox-risks">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+              <div style="display:flex;align-items:center;gap:7px">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#f6c343" stroke-width="2" width="15" height="15"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <span style="font-family:var(--ui);font-size:12px;font-weight:700;color:#f6c343;letter-spacing:.06em;text-transform:uppercase">Risks &amp; Limitations</span>
+              </div>
+              <a href="https://github.com" target="_blank" style="font-size:11.5px;color:var(--accent);text-decoration:none;display:flex;align-items:center;gap:4px">
+                Official GitHub
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </a>
+            </div>
+            <div style="background:var(--bg-input);border:1px solid var(--line);border-radius:12px;padding:14px 16px">
+              <div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#f6c343" stroke-width="2" width="15" height="15" style="flex:none;margin-top:2px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <p style="font-size:12px;color:var(--text-dim);line-height:1.6;margin:0">
+                  សេចក្តីប្រកាសពីហានិភ័យ៖ DAI Dubber Pro គ្រាន់តែជាចំណុចប្រទាក់ដែលផ្តល់ជូនប្រព័ន្ធ VoxCMP2 AI ប៉ុណ្ណោះ។ ស្ថាបនិកមិនទទួលខុសត្រូវចំពោះការប្រើប្រាស់ខុស ការក្លែងបន្លំ ការរំលោភលើម្ចាស់កម្មសិទ្ធិ ឬការខូចខាតដែលអាចកើតឡើង។ អ្នកប្រើប្រាស់ ត្រូវប្រើប្រាស់ប្រកបដោយការទទួលខុសត្រូវ និងគោរពច្បាប់ជាធរមាន។
+                </p>
+              </div>
+              <div style="border-top:1px solid var(--line-soft);padding-top:10px">
+                <p style="font-size:11.5px;color:var(--text-faint);line-height:1.6;margin:0">
+                  <strong style="color:var(--text-dim)">Developer Disclaimer:</strong> DAI Dubber Pro is a third-party interface for VoxCMP2 AI. The developer assumes no liability for misuse, unlawful impersonation, copyright infringement, or resulting harm. Users bear sole responsibility for their actions.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- About -->
+        <div class="pref-panel about" id="tab-about">
+          <!-- App Logo -->
+          <div class="about-logo-wrap">
+            <div class="about-logo"></div>
+          </div>
+          <!-- App name + version -->
+          <div class="about-name">
+            DAI Dubber
+            <span class="pro" style="font-size:11px;padding:3px 10px">◆ PRO</span>
+          </div>
+          <div class="about-version">Version 6.7.0</div>
+          <!-- Check for Updates -->
+          <button class="about-update-btn" id="checkUpdateBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0115-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 01-15 6.7L3 16"/></svg>
+            Check for Updates
+          </button>
+          <!-- Social links -->
+          <div class="about-links">
+            <a href="https://facebook.com" target="_blank" class="about-link">
+              <span class="about-link-ic" style="color:#1877f2">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+              </span>
+              Official Facebook Page
+            </a>
+            <a href="https://t.me/mmomany" target="_blank" class="about-link">
+              <span class="about-link-ic" style="color:#29b6f6">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg>
+              </span>
+              Official Telegram Channel
+            </a>
+            <a href="https://youtube.com" target="_blank" class="about-link">
+              <span class="about-link-ic" style="color:#ff0000">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M22.54 6.42a2.78 2.78 0 00-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 001.46 6.42 29 29 0 001 12a29 29 0 00.46 5.58 2.78 2.78 0 001.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 001.95-1.96A29 29 0 0023 12a29 29 0 00-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="#fff"/></svg>
+              </span>
+              YouTube Channel
+            </a>
+          </div>
+        </div>
+
+      </div><!-- /pref-content -->
+    </div><!-- /modal-body -->
+
+    <div class="modal-f"><button class="done-btn" id="doneSettingsBtn">Close</button></div>
+  </div>
+</div>
+
+<!-- ===================== VOICE CHANGER MODAL ===================== -->
+<div class="vc-modal" id="vcModal">
+  <div class="vc-box">
+    <div class="vc-hdr">
+      <div class="vc-hdr-ic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 013 3v6a3 3 0 01-6 0V5a3 3 0 013-3z"/><path d="M5 11a7 7 0 0014 0"/><circle cx="17" cy="18" r="4"/><path d="M17 16v2l1 1"/></svg>
+      </div>
+      <div>
+        <div style="display:flex;align-items:center;gap:8px"><h3>AI Voice Changer</h3><span style="font-family:var(--ui);font-size:10px;font-weight:700;letter-spacing:.1em;background:linear-gradient(135deg,var(--accent),#e84393);-webkit-background-clip:text;-webkit-text-fill-color:transparent">GEMINI TTS</span></div>
+        <div class="vc-hdr-sub">ជ្រើសសំឡេង AI ខ្មែរ — ចុច ▶ ដើម្បីស្ដាប់ preview</div>
+      </div>
+      <button class="vc-x" id="vcClose">×</button>
+    </div>
+    <div class="vc-body">
+      <!-- Preview input row -->
+      <div class="vc-section-lbl">ស្ដាប់ Preview</div>
+      <div class="vc-preview-row">
+        <input id="vcPreviewText" placeholder="វាយអក្សរខ្មែរ ដើម្បីស្ដាប់សំឡេង AI..." value="សួស្ដី! ខ្ញុំជា AI ជំនួយដែលនិយាយភាសាខ្មែរ។">
+        <button class="vc-test-btn" id="vcTestBtn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l14 9-14 9V3z"/></svg>
+          <span id="vcTestLabel">សាកល្បង</span>
+        </button>
+      </div>
+
+      <!-- Female voices -->
+      <div class="vc-section-lbl">ស្ត្រី (Female)</div>
+      <div class="vc-grid" id="vcFemaleGrid"></div>
+
+      <!-- Male voices -->
+      <div class="vc-section-lbl">ប្រុស (Male)</div>
+      <div class="vc-grid" id="vcMaleGrid"></div>
+    </div>
+    <div class="vc-footer">
+      <div class="vc-scope">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M17 3a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2h10z"/></svg>
+        អនុវត្ត​លើ:
+        <select id="vcScope">
+          <option value="all">Subtitle ទាំងអស់</option>
+          <option value="checked">Subtitle ដែលជ្រើស</option>
+          <option value="future">ជួរថ្មីទៀតប៉ុណ្ណោះ</option>
+        </select>
+      </div>
+      <button class="tb-btn" id="vcCancel">បោះបង់</button>
+      <button class="btn indigo" id="vcApply" style="font-size:13px;padding:9px 20px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M20 6L9 17l-5-5"/></svg>
+        អនុវត្ត Voice
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =================================================================
+   DAI DUBBER — Khmer AI Dubber  (single-file app)
+   ================================================================= */
+const ele = id => document.getElementById(id);
+let subs = [];      // {id, start, end, text, voice, status}
+let uid = 1;
+let activeId = null;
+let voices = [];
+const video = ele('video');
+const bgm = new Audio();
+bgm.loop = true;
+
+/* ---- safe storage (works locally; no crash in sandbox) ---- */
+const store = {
+  get(k){ try{return JSON.parse(localStorage.getItem('aw_'+k));}catch(e){return null;} },
+  set(k,v){ try{localStorage.setItem('aw_'+k,JSON.stringify(v));}catch(e){} }
+};
+
+/* ---- toast ---- */
+let toastT;
+function toast(msg){ const t=ele('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2800); }
+
+/* =========================== TIME UTILS =========================== */
+function fmtClock(t){ t=Math.max(0,t||0); const m=Math.floor(t/60),s=Math.floor(t%60),cs=Math.floor((t%1)*100); const p=(n,l=2)=>String(n).padStart(l,'0'); return `${p(m)}:${p(s)}.${p(cs)}`; }
+function fmtShort(t){ t=Math.max(0,t||0); const m=Math.floor(t/60),s=Math.floor(t%60); return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; }
+function fmtSrt(t){ t=Math.max(0,t||0); const h=Math.floor(t/3600),m=Math.floor((t%3600)/60),s=Math.floor(t%60),ms=Math.floor((t%1)*1000); const p=(n,l=2)=>String(n).padStart(l,'0'); return `${p(h)}:${p(m)}:${p(s)},${p(ms,3)}`; }
+function parseTime(str){ str=(str||'').trim().replace(',','.'); if(/^\d+(\.\d+)?$/.test(str)) return parseFloat(str); const a=str.split(':').map(Number); if(a.some(isNaN))return 0; if(a.length===3)return a[0]*3600+a[1]*60+a[2]; if(a.length===2)return a[0]*60+a[1]; return a[0]||0; }
+function escapeHtml(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+/* =========================== VOICES (Gemini TTS — speaks Khmer) =========================== */
+const GEMINI_VOICES=[
+  ['Kore','ស្ត្រី · មាំ'],['Aoede','ស្ត្រី · ស្រាល'],['Leda','ស្ត្រី · ក្មេង'],
+  ['Zephyr','ស្ត្រី · ភ្លឺ'],['Callirrhoe','ស្ត្រី · ស្ងប់'],['Autonoe','ស្ត្រី · ភ្លឺ'],
+  ['Puck','ប្រុស · រស់រវើក'],['Charon','ប្រុស · ផ្តល់ព័ត៌មាន'],['Fenrir','ប្រុស · រំភើប'],
+  ['Orus','ប្រុស · មាំ'],['Achird','ប្រុស · មិត្តភាព'],['Algenib','ប្រុស · ស្អក']
+];
+const TTS_MODELS=['gemini-3.1-flash-tts-preview','gemini-2.5-flash-preview-tts'];
+const DEFAULT_VOICE='Kore';
+function loadVoices(){ render(); }
+function voiceOptions(sel){
+  return GEMINI_VOICES.map(([v,desc])=>`<option value="${v}" ${v===sel?'selected':''}>${v} — ${desc}</option>`).join('');
+}
+
+/* =========================== RENDER TABLE =========================== */
+function render(){
+  const tb = ele('tbody');
+  ele('tableEmpty').style.display = subs.length ? 'none' : 'grid';
+  tb.querySelectorAll('.trow').forEach(r=>r.remove());
+  subs.forEach(s=>{
+    const r=document.createElement('div');
+    r.className='trow'+(s.id===activeId?' active':'');
+    const status = s.status==='done'
+      ? '<span class="vstatus done">✓ Generated</span>'
+      : s.status==='gen' ? '<span class="vstatus gen">⏳ ...</span>'
+      : '<span class="vstatus pending">Pending</span>';
+    r.innerHTML=`
+      <div><input type="checkbox" class="chk" data-id="${s.id}" ${s.checked?'checked':''}></div>
+      <div><input class="t" data-f="start" data-id="${s.id}" value="${fmtShort(s.start)}"></div>
+      <div><input class="t" data-f="end" data-id="${s.id}" value="${fmtShort(s.end)}"></div>
+      <div><textarea data-id="${s.id}" rows="1">${escapeHtml(s.text)}</textarea></div>
+      <div><select data-id="${s.id}" class="vsel">${voiceOptions(s.voice)}</select></div>
+      <div style="display:flex;align-items:center;gap:4px">${status}
+        <button class="rowdel" data-del="${s.id}" title="ស្តាប់"><svg viewBox="0 0 24 24" width="14" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+        <button class="rowdel" data-rm="${s.id}"><svg viewBox="0 0 24 24" width="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M6 7l1 13h10l1-13"/></svg></button>
+      </div>`;
+    tb.appendChild(r);
+  });
+  tb.querySelectorAll('textarea').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px';});
+  renderTimeline();
+}
+
+/* table interactions */
+ele('tbody').addEventListener('input',e=>{
+  const id=+e.target.dataset.id, s=subs.find(x=>x.id===id); if(!s)return;
+  if(e.target.tagName==='TEXTAREA'){s.text=e.target.value;e.target.style.height='auto';e.target.style.height=e.target.scrollHeight+'px';renderTimeline();}
+  else if(e.target.classList.contains('vsel')){s.voice=e.target.value;}
+  else if(e.target.dataset.f==='start'){s.start=parseTime(e.target.value);renderTimeline();}
+  else if(e.target.dataset.f==='end'){s.end=parseTime(e.target.value);renderTimeline();}
+});
+ele('tbody').addEventListener('change',e=>{ if(e.target.classList.contains('chk')){const s=subs.find(x=>x.id==e.target.dataset.id);if(s)s.checked=e.target.checked;} });
+ele('tbody').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  if(b.dataset.rm){subs=subs.filter(x=>x.id!=b.dataset.rm);render();}
+  if(b.dataset.del){const s=subs.find(x=>x.id==b.dataset.del);if(s){activeId=s.id;render();speakOne(s);}}
+});
+function toggleAll(cb){ subs.forEach(s=>s.checked=cb.checked); render(); }
+
+/* =========================== TIMELINE =========================== */
+function totalDur(){ return Math.max(video.duration||0, subs.reduce((m,s)=>Math.max(m,s.end),0), 300); }
+function pxPerSec(){ return (+ele('zoom').value)/100 * 10; }
+function renderTimeline(){
+  const dur=totalDur(), pps=pxPerSec(), w=dur*pps;
+  const ruler=ele('ruler');
+  ruler.innerHTML='';
+  ruler.style.width=w+'px';
+  const step = dur>600?120:dur>300?60:dur>120?30:dur>60?15:10;
+  for(let t=0;t<=dur;t+=step){
+    const mk=document.createElement('div'); mk.className='mk';
+    mk.style.left=(t*pps)+'px'; mk.textContent=fmtShort(t);
+    ruler.appendChild(mk);
+  }
+  const laneT=ele('laneT'), laneA=ele('laneA');
+  laneT.innerHTML=''; laneA.innerHTML='';
+  laneT.style.minWidth=laneA.style.minWidth=w+'px';
+  const laneBgm=ele('laneBgm'); if(laneBgm) laneBgm.style.minWidth=w+'px';
+  subs.forEach(s=>{
+    const left=s.start*pps, width=Math.max(8,(s.end-s.start)*pps);
+    const bt=document.createElement('div'); bt.className='blk t'; bt.style.left=left+'px'; bt.style.width=width+'px';
+    bt.textContent=s.text||'…'; bt.title=s.text; bt.onclick=()=>{if(video.src){video.currentTime=s.start;}activeId=s.id;render();};
+    laneT.appendChild(bt);
+    if(s.status==='done'){ const ba=document.createElement('div'); ba.className='blk a'; ba.style.left=left+'px'; ba.style.width=width+'px'; ba.textContent='🔊'; laneA.appendChild(ba); }
+  });
+  laneT.appendChild(Object.assign(document.createElement('div'),{id:'phMain2',className:'playhead',style:'display:none;pointer-events:none;position:absolute;top:0;bottom:0;width:2px;background:var(--red);z-index:5'}));
+  // keep phMain2 hidden — we use phT overlay instead
+}
+ele('zoom').oninput=e=>{ele('zoomV').textContent=e.target.value+'%';renderTimeline();};
+
+/* =========================== VIDEO =========================== */
+ele('fileV').onchange=e=>loadVideoFile(e.target.files[0]);
+function loadVideoFile(f){
+  if(!f)return;
+  video.src=URL.createObjectURL(f); video._file=f;
+  video.style.display='block'; ele('vempty').style.display='none'; ele('phBtn').style.display='grid';
+  ele('fileName').textContent=f.name;
+  ele('projStatus').textContent='Project: '+f.name;
+  video.onloadedmetadata=()=>{ ele('durT').textContent=fmtClock(video.duration); renderTimeline(); updateCaption(); };
+}
+function togglePlay(){ if(!video.src)return; if(video.paused){ const p=video.play(); if(p&&p.catch)p.catch(()=>{}); ele('phBtn').style.display='none'; }else video.pause(); }
+function stopVideo(){ if(!video.src)return; video.pause(); video.currentTime=0; if(curAudio)curAudio.pause(); dubbed.clear(); bgm.pause(); bgm.currentTime=0; }
+
+/* ---- Dub Mode: AI Khmer audio replaces original ---- */
+let dubMode=false; const dubbed=new Set(); let currentDubId=null;
+function resetDubFrom(t){ dubbed.clear(); }
+function setDub(on){
+  dubMode=on; muted=on; video.muted=on;
+  ele('muteTool').classList.toggle('on',on);
+  ele('muteLabel').textContent = on ? '🔊 Khmer Dub' : 'Audio On';
+  currentDubId=null;
+  if(!on && curAudio){ curAudio.pause(); }
+}
+/* play the AI clip for whatever subtitle region the playhead is inside */
+function syncDub(){
+  if(!dubMode) return;
+  if(video.muted!==true) video.muted=true;          // keep original silent while dubbing
+  const t=video.currentTime;
+  const s=subs.find(x=>x.audioUrl && t>=x.start-0.05 && t<=x.end+0.20);
+  if(s){
+    if(currentDubId!==s.id){ currentDubId=s.id; activeId=s.id; playUrl(s.audioUrl); }
+  }else{
+    if(currentDubId!==null){ currentDubId=null; if(curAudio) curAudio.pause(); }
+  }
+}
+
+video.addEventListener('play',()=>{
+  ele('ppBtn').innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>';
+  ele('phBtn').style.display='none';
+  if(dubMode){ video.muted=true; currentDubId=null; syncDub(); if(bgm.src&&bgm.paused){bgm.volume=0.22;bgm.play().catch(()=>{});} }
+});
+video.addEventListener('pause',()=>{
+  ele('ppBtn').innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+  if(video.src) ele('phBtn').style.display='grid';
+  if(dubMode&&curAudio)curAudio.pause();
+  if(dubMode)bgm.pause();
+});
+video.addEventListener('ended',()=>{ if(curAudio)curAudio.pause(); bgm.pause(); if(video.src) ele('phBtn').style.display='grid'; });
+video.addEventListener('seeking',()=>{ if(dubMode){ if(curAudio)curAudio.pause(); currentDubId=null; } });
+video.addEventListener('timeupdate',()=>{
+  ele('curT').textContent=fmtClock(video.currentTime);
+  ele('seek').value=(video.currentTime/(video.duration||1))*100;
+  const x=video.currentTime*pxPerSec();
+  // ruler playhead (phMain) — positioned relative to ruler (no label offset)
+  const phMain=ele('phMain'); if(phMain){phMain.style.display='block';phMain.style.left=x+'px';}
+  // tracks overlay playhead (phT) — offset by label width (72px + 10px gap = 82px)
+  const phTEl=ele('phT'); if(phTEl){phTEl.style.display='block';phTEl.style.left=(60+x)+'px';}
+  // phMain2 stays hidden
+  document.querySelectorAll('#phMain2').forEach(p=>{p.style.display='none';});
+  updateCaption();
+  syncDub();
+});
+
+/* ── Live caption overlay on the video ── */
+function activeSubAt(t){ return subs.find(s=> t>=s.start && t<=s.end && (s.text||'').trim()); }
+function updateCaption(){
+  const cap=ele('vcap'); if(!cap) return;
+  const s=activeSubAt(video.currentTime||0);
+  cap.textContent = s ? s.text : '';
+}
+ele('seek').addEventListener('input',updateCaption);
+video.addEventListener('click',togglePlay);
+
+ele('seek').oninput=e=>{ if(video.duration)video.currentTime=(e.target.value/100)*video.duration; };
+ele('vol').oninput=e=>video.volume=+e.target.value;
+let muted=true;
+function toggleMute(){
+  // if AI audio exists, the mute toggle switches between original and Khmer dub
+  if(subs.some(s=>s.audioUrl)){ setDub(!dubMode); toast(dubMode?'🔊 ប្តូរទៅសំលេង AI ខ្មែរ':'🔉 ប្តូរទៅសំលេងដើម'); return; }
+  muted=!muted; video.muted=muted; ele('muteTool').classList.toggle('on',muted); ele('muteLabel').textContent=muted?'Audio Muted':'Audio On';
+}
+let captionsOn=true;
+function setCaptions(on){
+  captionsOn=on;
+  ele('stage').classList.toggle('no-cc',!on);
+  ele('ccBtn').classList.toggle('on',on);
+}
+function toggleCC(){ setCaptions(!captionsOn); toast('Subtitle '+(captionsOn?'បង្ហាញ (On)':'លាក់ (Off)')); }
+
+/* BGM */
+ele('fileBgm').onchange=e=>{ const f=e.target.files[0]; if(!f)return; bgm.src=URL.createObjectURL(f); ele('bgmLabel').textContent='BGM ✓'; toast('🎵 ផ្ទុក BGM: '+f.name); };
+
+/* =========================== GEMINI TRANSCRIBE =========================== */
+function getKeys(){ return store.get('keys')||[]; }
+function fileToB64(f){ return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(f);}); }
+
+/* Encode a (mono) AudioBuffer to a 16-bit PCM WAV Blob */
+function audioBufferToWavBlob(abuf){
+  const sr=abuf.sampleRate, samples=abuf.getChannelData(0), len=samples.length;
+  const buf=new ArrayBuffer(44+len*2), dv=new DataView(buf);
+  const ws=(o,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i));};
+  ws(0,'RIFF'); dv.setUint32(4,36+len*2,true); ws(8,'WAVE'); ws(12,'fmt ');
+  dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,1,true);
+  dv.setUint32(24,sr,true); dv.setUint32(28,sr*2,true); dv.setUint16(32,2,true); dv.setUint16(34,16,true);
+  ws(36,'data'); dv.setUint32(40,len*2,true);
+  let o=44; for(let i=0;i<len;i++){ const v=Math.max(-1,Math.min(1,samples[i])); dv.setInt16(o,v<0?v*0x8000:v*0x7FFF,true); o+=2; }
+  return new Blob([buf],{type:'audio/wav'});
+}
+/* Decode a video/audio file and return a small mono 16kHz WAV Blob (audio only).
+   Returns null if the browser can't decode the codec — caller falls back to the video. */
+async function extractAudioForUpload(file){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  if(!AC||!OAC) return null;
+  let decoded;
+  try{
+    const arr=await file.arrayBuffer();
+    const tmp=new AC();
+    decoded=await tmp.decodeAudioData(arr.slice(0));
+    if(tmp.close) tmp.close();
+  }catch(e){ console.warn('decodeAudioData failed:',e); return null; }
+  if(!decoded||!decoded.duration) return null;
+  const targetRate=16000;                       // 16kHz mono is plenty for speech → tiny file
+  const off=new OAC(1, Math.max(1,Math.ceil(decoded.duration*targetRate)), targetRate);
+  const src=off.createBufferSource(); src.buffer=decoded; src.connect(off.destination); src.start();
+  const rendered=await off.startRendering();
+  return audioBufferToWavBlob(rendered);
+}
+
+async function geminiUploadResumable(file,key){
+  const start=await fetch(`https://generativelanguage.googleapis.com/upload/v1beta/files?key=${key}`,{
+    method:'POST',
+    headers:{'X-Goog-Upload-Protocol':'resumable','X-Goog-Upload-Command':'start',
+      'X-Goog-Upload-Header-Content-Length':file.size,'X-Goog-Upload-Header-Content-Type':file.type||'video/mp4','Content-Type':'application/json'},
+    body:JSON.stringify({file:{display_name:file.name}})
+  });
+  const url=start.headers.get('X-Goog-Upload-URL'); if(!url) throw new Error('Upload URL unavailable (CORS)');
+  const up=await fetch(url,{method:'POST',headers:{'X-Goog-Upload-Offset':'0','X-Goog-Upload-Command':'upload, finalize'},body:file});
+  let info=(await up.json()).file;
+  while(info.state==='PROCESSING'){ await new Promise(r=>setTimeout(r,1200)); const g=await fetch(`https://generativelanguage.googleapis.com/v1beta/${info.name}?key=${key}`); info=await g.json(); }
+  if(info.state==='FAILED') throw new Error('Gemini file processing failed');
+  return info;
+}
+function parseJsonLoose(t){ t=(t||'').trim().replace(/^```json/i,'').replace(/^```/,'').replace(/```$/,'').trim(); const i=t.indexOf('['),j=t.lastIndexOf(']'); if(i>=0&&j>i)t=t.slice(i,j+1); return JSON.parse(t); }
+async function geminiGenerate(model,key,parts){
+  let res;
+  try{
+    res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({contents:[{parts}],generationConfig:{temperature:0.2,responseMimeType:'application/json'}})
+    });
+  }catch(net){ const e=new Error('Failed to fetch — '+net.message); e.kind='network'; throw e; }
+  let data={}; try{data=await res.json();}catch(_){}
+  if(!res.ok || data.error){
+    const e=new Error(data.error?.message||('HTTP '+res.status));
+    e.status=res.status; e.gstatus=(data.error?.status||'');
+    throw e;
+  }
+  const txt=(data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');
+  if(!txt){
+    const fr=data.candidates?.[0]?.finishReason;
+    throw new Error('Empty response'+(fr?(' ('+fr+')'):''));
+  }
+  return parseJsonLoose(txt);
+}
+function classifyErr(e){
+  const s=e.status||0, g=(e.gstatus||'').toUpperCase(), m=(e.message||'').toLowerCase();
+  if(e.kind==='network'||/failed to fetch|networkerror|cors|upload url/.test(m)) return 'network';
+  if(s===503||g==='UNAVAILABLE'||/high demand|overloaded|unavailable|try again later/.test(m)) return 'overload';
+  if(s===429||g==='RESOURCE_EXHAUSTED'||/quota|rate limit|exhausted/.test(m)) return 'quota';
+  if(s===403||g==='PERMISSION_DENIED'||/api key not valid|api_key_invalid|permission denied|invalid api key/.test(m)) return 'auth';
+  return 'unknown';
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function retryAfter(msg){ const m=/retry in ([\d.]+)\s*s/i.exec(msg||''); return m?Math.ceil(parseFloat(m[1])):0; }
+
+async function transcribe(){
+  await new Promise(r=>setTimeout(r,0)); // yield to browser so extension message channels can close cleanly
+  if(!video._file){ toast('⚠️ សូមផ្ទុក Video សិន'); return; }
+  const keys=getKeys();
+  if(!keys.length){ toast('⚠️ សូមបញ្ចូល Gemini API Key ក្នុង Settings'); openSettings(); return; }
+  const selected=ele('setModel').value;
+  // selected model first, then fallbacks for overload
+  const chain=[selected,'gemini-2.5-flash','gemini-flash-latest','gemini-2.5-flash-lite'].filter((m,i,a)=>a.indexOf(m)===i);
+  const btn=ele('btnTranscribe');
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span> កំពុង Transcribe...';
+  const prompt='You are a subtitle engine. Listen to the media, transcribe ALL spoken speech, and TRANSLATE it into natural spoken Khmer (ភាសាខ្មែរ). Return ONLY a JSON array. Each element: {"start": number (seconds), "end": number (seconds), "text": "Khmer translation"}. Keep each segment to one short sentence. No markdown, no commentary.';
+
+  let f=video._file;
+  // Transcription only needs AUDIO. Extract a small mono 16kHz WAV so we upload ~90% less
+  // data and skip Gemini's slow video processing. Falls back to the video if decode fails.
+  try{
+    ele('sysStatus').textContent='Extracting audio...';
+    const wav=await extractAudioForUpload(f);
+    if(wav && wav.size>0){ f=new File([wav], (f.name.replace(/\.[^.]+$/,'')||'audio')+'.wav', {type:'audio/wav'}); }
+  }catch(e){ console.warn('audio extract failed, using original file:',e); }
+  const small=f.size<=14*1024*1024;
+  let inlineB64=null; const uploadCache={};
+  async function buildParts(key){
+    if(small){ if(!inlineB64)inlineB64=await fileToB64(f); return [{inline_data:{mime_type:f.type||'video/mp4',data:inlineB64}},{text:prompt}]; }
+    if(!uploadCache[key]){ ele('sysStatus').textContent='Uploading to Gemini...'; uploadCache[key]=await geminiUploadResumable(f,key); }
+    const info=uploadCache[key]; return [{file_data:{mime_type:info.mimeType,file_uri:info.uri}},{text:prompt}];
+  }
+  function finish(){ ele('sysStatus').textContent='System Ready'; btn.disabled=false; btn.innerHTML=transBtnHtml(); }
+
+  let lastErr, sawOverload=false;
+  for(const model of chain){
+    for(const key of keys){
+      for(let attempt=0;attempt<3;attempt++){
+        try{
+          ele('sysStatus').textContent=`Transcribing · ${model}${attempt?' · retry '+attempt:''}...`;
+          const parts=await buildParts(key);
+          const arr=await geminiGenerate(model,key,parts);
+          if(!Array.isArray(arr)||!arr.length) throw new Error('Empty result');
+          subs=arr.map(o=>({id:uid++,start:+o.start||0,end:(+o.end||((+o.start||0)+2)),text:(o.text||'').trim(),voice:DEFAULT_VOICE,status:'pending',checked:false}))
+                  .filter(s=>s.text);
+          render();
+          toast('✅ Transcribe ជោគជ័យ — '+subs.length+' ជួរ ('+model+')');
+          finish(); return;
+        }catch(err){
+          lastErr=err; const kind=classifyErr(err);
+          console.warn(`[${model}] ${kind}: ${err.message}`);
+          if(kind==='overload'){ sawOverload=true;
+            if(attempt<2){ const w=2<<attempt; ele('sysStatus').textContent=`Model busy — retry ${w}s...`; toast('⏳ Model រវល់ — រង់ចាំ '+w+'s'); await sleep(w*1000); continue; }
+            break; // give up this key→ next key, then next model
+          }
+          if(kind==='quota'){ toast('🔑 Key នេះ quota អស់ — ប្តូរ key'); break; } // next key
+          if(kind==='auth'){ toast('❌ API Key មិនត្រឹមត្រូវ ឬគ្មានសិទ្ធិ'); finish(); openSettings(); return; }
+          if(kind==='network'){ toast('🌐 Network/CORS — បើកឯកសារ local ក្នុង Chrome (file:// ឬ localhost)'); finish(); return; }
+          break; // unknown → next key
+        }
+      }
+    }
+    if(sawOverload) ele('sysStatus').textContent='Switching model...';
+  }
+  toast('❌ បរាជ័យ៖ '+(sawOverload?'Model ទាំងអស់កំពុង overload — សាកល្បងម្តងទៀតក្នុង ១-២ នាទី':(lastErr?.message||'unknown')));
+  finish();
+}
+function transBtnHtml(){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 013 3v6a3 3 0 01-6 0V5a3 3 0 013-3z"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg> Transcribe';}
+
+/* =========================== GEMINI TTS (Khmer audio) =========================== */
+// PCM (s16le mono) base64 -> WAV blob URL
+function pcmToWavUrl(b64, rate){
+  const bin=atob(b64); const len=bin.length;
+  const buf=new ArrayBuffer(44+len); const dv=new DataView(buf);
+  const ws=(o,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i));};
+  ws(0,'RIFF'); dv.setUint32(4,36+len,true); ws(8,'WAVE'); ws(12,'fmt ');
+  dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,1,true);
+  dv.setUint32(24,rate,true); dv.setUint32(28,rate*2,true); dv.setUint16(32,2,true); dv.setUint16(34,16,true);
+  ws(36,'data'); dv.setUint32(40,len,true);
+  for(let i=0;i<len;i++) dv.setUint8(44+i, bin.charCodeAt(i));
+  return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+}
+function rateFromMime(m){ const x=/rate=(\d+)/.exec(m||''); return x?+x[1]:24000; }
+
+async function geminiTTSraw(text, voice, model, key){
+  let res;
+  try{
+    res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        contents:[{parts:[{text:text}]}],
+        generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}
+      })
+    });
+  }catch(net){ const e=new Error('Failed to fetch — '+net.message); e.kind='network'; throw e; }
+  let data={}; try{data=await res.json();}catch(_){}
+  if(!res.ok||data.error){ const e=new Error(data.error?.message||('HTTP '+res.status)); e.status=res.status; e.gstatus=(data.error?.status||''); throw e; }
+  const part=data.candidates?.[0]?.content?.parts?.find(p=>p.inlineData||p.inline_data);
+  const inline=part?.inlineData||part?.inline_data;
+  if(!inline?.data) throw new Error('No audio returned');
+  return {b64:inline.data, rate:rateFromMime(inline.mimeType||inline.mime_type)};
+}
+
+// generate audio for one subtitle. Returns {ok, reason, retry}
+async function ttsGenerateOne(s, allowQuotaWait=true, keyStart=0){
+  if(!s.text.trim()) return {ok:false,reason:'empty'};
+  const allKeys=getKeys(); if(!allKeys.length){ toast('⚠️ បញ្ចូល Gemini API Key ក្នុង Settings'); openSettings(); return {ok:false,reason:'nokey'}; }
+  // rotate so this worker tries its assigned key first, then falls back to the rest
+  const ks=((keyStart%allKeys.length)+allKeys.length)%allKeys.length;
+  const keys=allKeys.slice(ks).concat(allKeys.slice(0,ks));
+  s.status='gen'; render();
+  let quotaWaits=0, lastErr=null;
+  for(const model of TTS_MODELS){
+    for(const key of keys){
+      for(let attempt=0;attempt<3;attempt++){
+        try{
+          const {b64,rate}=await geminiTTSraw(s.text, s.voice||DEFAULT_VOICE, model, key);
+          if(s.audioUrl) URL.revokeObjectURL(s.audioUrl);
+          s.audioUrl=pcmToWavUrl(b64,rate); s.status='done'; render(); return {ok:true};
+        }catch(err){
+          lastErr=err;
+          const kind=classifyErr(err); const wait=retryAfter(err.message);
+          console.warn(`[TTS ${model}] ${kind}: ${err.message}`);
+          if(kind==='overload'){ if(attempt<2){await sleep((2<<attempt)*1000);continue;} break; }
+          if(kind==='quota'){
+            // short per-minute limit: wait once and retry the SAME model/key
+            if(allowQuotaWait && wait && wait<=120 && quotaWaits<3){
+              quotaWaits++; ele('sysStatus').textContent=`Rate limit — រង់ចាំ ${wait}s...`;
+              toast(`⏳ Rate limit — រង់ចាំ ${wait}s`); await sleep((wait+1)*1000); continue;
+            }
+            s.status='pending'; render(); return {ok:false,reason:'quota',retry:wait};  // abort: don't hammer other models
+          }
+          if(kind==='auth'){ toast('❌ API Key មិនត្រឹមត្រូវ'); s.status='pending'; render(); openSettings(); return {ok:false,reason:'auth'}; }
+          if(kind==='network'){ toast('🌐 Network/CORS — បើក local ក្នុង Chrome'); s.status='pending'; render(); return {ok:false,reason:'network'}; }
+          break;
+        }
+      }
+    }
+  }
+  s.status='pending'; render(); return {ok:false,reason:'fail',msg:(lastErr&&lastErr.message)||'unknown'};
+}
+
+let curAudio=new Audio();
+function playUrl(url){
+  try{
+    curAudio.pause();
+    curAudio.src=url; curAudio.currentTime=0; curAudio.volume=1;
+    const p=curAudio.play();
+    if(p&&p.catch) p.catch(e=>{ console.warn('dub audio blocked:',e); });
+  }catch(e){ console.warn(e); }
+}
+
+async function speakOne(s){
+  if(!s.text.trim())return;
+  if(!s.audioUrl){ const r=await ttsGenerateOne(s); if(!r.ok)return; }
+  playUrl(s.audioUrl);
+}
+
+async function generateAudio(){
+  await new Promise(r=>setTimeout(r,0)); // yield to browser so extension message channels can close cleanly
+  let list=subs.filter(s=>s.checked); if(!list.length)list=subs;
+  list=list.filter(s=>s.text.trim() && !s.audioUrl); // skip already-generated
+  if(!list.length){ if(subs.some(s=>s.audioUrl)){setDub(true);toast('✓ មានសំលេងរួចហើយ');} else toast('⚠️ មិនទាន់មាន Subtitle'); return; }
+  const keys=getKeys(); if(!keys.length){toast('⚠️ បញ្ចូល Gemini API Key ក្នុង Settings');openSettings();return;}
+
+  const total=list.length;
+  // Gemini free-tier TTS limit is PER KEY (~10/min). Run one worker per key so throughput
+  // scales with the number of keys; each worker paces itself to stay under its own key's limit.
+  const workers=Math.max(1, Math.min(keys.length, 4));
+  const PER_REQ_GAP = workers>1 ? 4000 : 6000; // ms each worker waits between its own requests
+  let nextIdx=0, done=0, firstDone=false, quotaHit=false, quotaExhausted=false, lastFailMsg='';
+  const takeNext=()=> nextIdx<list.length ? list[nextIdx++] : null; // atomic (no await in between)
+
+  async function worker(wi){
+    const keyStart = wi % keys.length;
+    let s;
+    while((s=takeNext())){
+      if(quotaExhausted){ s.status='pending'; render(); continue; } // remaining rows stay pending, no long hang
+      ele('sysStatus').textContent=`Generating audio ${Math.min(done+1,total)}/${total}...`;
+      const r=await ttsGenerateOne(s, !quotaExhausted, keyStart);
+      if(r.ok){ done++; if(!firstDone){ firstDone=true; setDub(true); toast('🔊 AI Dub បើក — សំឡេងដើមត្រូវបិទ, ចុច Play ▶'); } }
+      else if(r.reason==='quota'){ quotaHit=true; quotaExhausted=true; }   // first hard quota → stop launching new requests
+      else if(r.reason==='auth'||r.reason==='nokey'){ return; }
+      else if(r.reason==='network'){ lastFailMsg=r.msg||'network'; return; }
+      else if(r.reason==='fail'){ lastFailMsg=r.msg||lastFailMsg; }
+      if(nextIdx<list.length && !quotaExhausted) await sleep(PER_REQ_GAP);
+    }
+  }
+
+  ele('sysStatus').textContent=`Generating audio 0/${total}...`;
+  await Promise.all(Array.from({length:workers},(_,wi)=>worker(wi)));
+  ele('sysStatus').textContent='System Ready';
+
+  if(done>0){ setDub(true); toast(`🔊 បង្កើតរួច ${done}/${total} ជួរ`+(done<total?' · ខ្លះនៅ pending':'')); }
+  if(done<total){
+    if(quotaHit){ quotaHelp(0); }
+    else if(done===0){
+      toast('❌ បង្កើតសំលេងបរាជ័យ');
+      if(lastFailMsg) alert('Generate Audio បរាជ័យ ❌\n\nError ពិតប្រាកដពី Gemini៖\n'+lastFailMsg+'\n\n• បើ "Failed to fetch" → បើកឯកសារក្នុង Chrome ឬ localhost (file:// ខ្លះ block)\n• បើ "NOT_FOUND/model" → model TTS preview មិនទាន់មានសម្រាប់ key នេះ\n• បើ quota/limit → រង់ចាំ ឬបន្ថែម key');
+    }
+  }
+}
+
+let quotaHelpShown=false;
+function quotaHelp(wait){
+  if(quotaHelpShown) return; quotaHelpShown=true;
+  setTimeout(()=>{quotaHelpShown=false;},30000);
+  alert(
+    'Quota Gemini Free Tier អស់ហើយ ⛔\n\n'+
+    'ដែនកំណត់ free៖ Transcribe ~20/នាទី · TTS ~10/នាទី (និងមានកំណត់ប្រចាំថ្ងៃ)។\n\n'+
+    'ដំណោះស្រាយ៖\n'+
+    (wait?('• រង់ចាំ ~'+wait+' វិនាទី ហើយចុច Generate ម្តងទៀត\n'):'• រង់ចាំ ១ នាទី ហើយចុចម្តងទៀត\n')+
+    '• បន្ថែម API Key ច្រើន (Settings → Gemini API Keys → +) ដើម្បីបែងចែកបន្ទុក\n'+
+    '• បើក Billing នៅ aistudio.google.com (free tier → paid tier ដែនកំណត់ខ្ពស់ជាង)\n'+
+    '• ឬប្រើ Python backend (edge-tts) ដែលឥតគិតថ្លៃ និងគ្មានដែនកំណត់'
+  );
+}
+
+/* =========================== FINAL RENDER (synced Khmer dub) =========================== */
+async function finalRender(){
+  if(!subs.length){toast('⚠️ មិនទាន់មាន Subtitle');return;}
+  if(!video.src){toast('⚠️ ផ្ទុក Video សិន');return;}
+  const missing=subs.filter(s=>s.text.trim() && !s.audioUrl);
+  if(missing.length){ toast('🔊 បង្កើតសំលេងដែលខ្វះ '+missing.length+' ជួរ...'); await generateAudio(); }
+  if(!subs.some(s=>s.audioUrl)){ toast('⚠️ គ្មានសំលេង AI'); return; }
+  toast('🎬 Final Render — ចាក់ Dub ខ្មែរ (សំលេងដើមបិទ)');
+  setDub(true);                  // mute original, enable Khmer dub
+  if(curAudio)curAudio.pause();
+  video.currentTime=0; resetDubFrom(0);
+  if(bgm.src){bgm.currentTime=0;bgm.volume=0.22;}
+  video.play();                  // timeupdate scheduler plays each Khmer clip + BGM
+}
+
+/* =========================== EXPORT / IMPORT =========================== */
+function exportFile(type){
+  if(!subs.length){toast('⚠️ មិនទាន់មាន Subtitle');return;}
+  let out='',mime='text/plain';
+  if(type==='srt')out=subs.map((s,i)=>`${i+1}\n${fmtSrt(s.start)} --> ${fmtSrt(s.end)}\n${s.text}\n`).join('\n');
+  else if(type==='vtt')out='WEBVTT\n\n'+subs.map(s=>`${fmtSrt(s.start).replace(',','.')} --> ${fmtSrt(s.end).replace(',','.')}\n${s.text}\n`).join('\n');
+  else if(type==='txt')out=subs.map(s=>s.text).join('\n');
+  else if(type==='json'){out=JSON.stringify(subs.map(({start,end,text})=>({start,end,text})),null,2);mime='application/json';}
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([out],{type:mime+';charset=utf-8'}));
+  a.download='DAI_Dubber.'+type; a.click();
+  toast('⬇️ Export '+type.toUpperCase());
+}
+ele('fileSrt').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{importSrt(r.result);render();toast('⬆️ នាំចូល '+subs.length+' ជួរ');};r.readAsText(f,'utf-8');};
+function importSrt(txt){
+  txt=txt.replace(/^WEBVTT.*\n/,'').replace(/\r/g,'');
+  txt.split(/\n\s*\n/).filter(b=>b.trim()).forEach(b=>{
+    const lines=b.split('\n').filter(l=>l.trim());
+    const tl=lines.find(l=>l.includes('-->')); if(!tl)return;
+    const [a,bb]=tl.split('-->').map(x=>x.trim());
+    const text=lines.slice(lines.indexOf(tl)+1).join(' ').trim();
+    subs.push({id:uid++,start:parseTime(a),end:parseTime(bb),text,voice:DEFAULT_VOICE,status:'pending',checked:false});
+  });
+}
+function clearAll(){ if(confirm('សម្អាតទិន្នន័យទាំងអស់?')){subs=[];activeId=null;render();toast('🗑 សម្អាតរួចរាល់');} }
+
+/* =========================== SETTINGS =========================== */
+function openSettings(){ele('overlay').classList.add('open');}
+function closeSettings(){ele('overlay').classList.remove('open');saveSettings();}
+ele('setBtn').onclick=openSettings;
+ele('overlay').onclick=e=>{if(e.target===ele('overlay'))closeSettings();};
+
+function addKey(){
+  const v=ele('keyInput').value.trim(); if(!v)return;
+  const keys=getKeys(); keys.push(v); store.set('keys',keys); ele('keyInput').value=''; renderKeys();
+  toast('🔑 បន្ថែម API Key ('+keys.length+')');
+}
+function renderKeys(){
+  const keys=getKeys(); const el=ele('keyList');
+  if(!keys.length){el.className='keylist';el.innerHTML='No API Keys added. Transcription will not work.';return;}
+  el.className='';
+  el.innerHTML=keys.map((k,i)=>`<div class="keyitem">🔑 ${k.slice(0,10)}••••${k.slice(-4)} <button class="delkey-btn" data-ki="${i}">✕</button></div>`).join('');
+}
+function delKey(i){const keys=getKeys();keys.splice(i,1);store.set('keys',keys);renderKeys();}
+ele('keyList').addEventListener('click',e=>{const b=e.target.closest('.delkey-btn');if(b)delKey(+b.dataset.ki);});
+
+/* =========================== THEME (token system) =========================== */
+const THEME_TOKENS=[
+  {id:'tkBgBase',    css:'--bg-main',    def:'#020617', extra:['--bg-input']},
+  {id:'tkBgPanel',   css:'--bg-panel',   def:'#0F172A'},
+  {id:'tkBgHover',   css:'--bg-panel-2', def:'#1E293B'},
+  {id:'tkBorder',    css:'--line',       def:'#1E293B'},
+  {id:'tkBorderL',   css:'--line-soft',  def:'#334155'},
+  {id:'tkTextBright',css:'--text',       def:'#F8FAFC'},
+  {id:'tkTextPrim',  css:'--text-primary',def:'#CBD5E1'},
+  {id:'tkTextSec',   css:'--text-dim',   def:'#94A3B8'},
+  {id:'tkTextMuted', css:'--text-faint', def:'#64748B'},
+  {id:'tkAccent',    css:'--accent',     def:'#4F46E5'},
+  {id:'tkAccentTxt', css:'--accent-2',   def:'#818CF8'}
+];
+const THEME_PRESETS={
+  midnight:{tkBgBase:'#020617',tkBgPanel:'#0F172A',tkBgHover:'#1E293B',tkBorder:'#1E293B',tkBorderL:'#334155',tkTextBright:'#F8FAFC',tkTextPrim:'#CBD5E1',tkTextSec:'#94A3B8',tkTextMuted:'#64748B',tkAccent:'#4F46E5',tkAccentTxt:'#818CF8'},
+  indigo:  {tkBgBase:'#0a0a1f',tkBgPanel:'#13132e',tkBgHover:'#1e1e44',tkBorder:'#2a2a55',tkBorderL:'#3b3b6e',tkTextBright:'#f5f3ff',tkTextPrim:'#d6d3ee',tkTextSec:'#a5a0cf',tkTextMuted:'#6f6aa0',tkAccent:'#7c5cff',tkAccentTxt:'#a78bfa'},
+  emerald: {tkBgBase:'#04130d',tkBgPanel:'#08221a',tkBgHover:'#0e3326',tkBorder:'#15402f',tkBorderL:'#1f5a43',tkTextBright:'#f0fdf7',tkTextPrim:'#c6ead9',tkTextSec:'#88bba6',tkTextMuted:'#5d8773',tkAccent:'#10b981',tkAccentTxt:'#34d399'},
+  crimson: {tkBgBase:'#140409',tkBgPanel:'#240810',tkBgHover:'#371018',tkBorder:'#481620',tkBorderL:'#641f2d',tkTextBright:'#fff1f3',tkTextPrim:'#eccdd3',tkTextSec:'#c08e98',tkTextMuted:'#8a5e67',tkAccent:'#e11d48',tkAccentTxt:'#fb7185'},
+  mono:    {tkBgBase:'#0a0a0a',tkBgPanel:'#141414',tkBgHover:'#1f1f1f',tkBorder:'#2a2a2a',tkBorderL:'#3d3d3d',tkTextBright:'#fafafa',tkTextPrim:'#d4d4d4',tkTextSec:'#a3a3a3',tkTextMuted:'#737373',tkAccent:'#8b7cf0',tkAccentTxt:'#b1a6f5'}
+};
+const LIGHT_PALETTE={'--bg-main':'#eaeef6','--bg-panel':'#ffffff','--bg-panel-2':'#eef2f9','--bg-input':'#f5f8fd','--line':'#d8dfec','--line-soft':'#e6ebf3','--text':'#16203a','--text-dim':'#5a6480','--text-faint':'#98a1b6'};
+const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg>';
+const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>';
+let darkMode = store.get('dark'); if(darkMode===null) darkMode=true;
+
+/* apply the 11 custom tokens to the document */
+function applyTokens(){
+  THEME_TOKENS.forEach(t=>{
+    const v=ele(t.id).value;
+    document.documentElement.style.setProperty(t.css,v);
+    if(t.extra) t.extra.forEach(x=>document.documentElement.style.setProperty(x,v));
+  });
+}
+/* keep the hex text box and colour swatch in sync */
+function syncHexFields(){ THEME_TOKENS.forEach(t=>{ ele(t.id+'Hex').value=ele(t.id).value.toUpperCase(); }); }
+function applyTheme(){
+  if(darkMode){ applyTokens(); }
+  else { for(const k in LIGHT_PALETTE) document.documentElement.style.setProperty(k,LIGHT_PALETTE[k]); }
+  ele('themeBtn').innerHTML = darkMode ? SUN : MOON;
+  ele('themeBtn').title = darkMode ? 'ប្តូរទៅ Light' : 'ប្តូរទៅ Dark';
+  store.set('dark',darkMode);
+}
+ele('themeBtn').onclick=()=>{ darkMode=!darkMode; applyTheme(); toast(darkMode?'🌙 ផ្ទាំងងងឹត (Dark)':'☀️ ផ្ទាំងភ្លឺ (Light)'); };
+
+/* wire each token: swatch + hex input */
+THEME_TOKENS.forEach(t=>{
+  const c=ele(t.id), h=ele(t.id+'Hex');
+  c.addEventListener('input',()=>{ h.value=c.value.toUpperCase(); darkMode=true; applyTokens(); saveSettings(); });
+  h.addEventListener('change',()=>{
+    let v=h.value.trim(); if(v && v[0]!=='#') v='#'+v;
+    if(/^#[0-9a-fA-F]{6}$/.test(v)){ c.value=v; h.value=v.toUpperCase(); darkMode=true; applyTokens(); saveSettings(); }
+    else { h.value=c.value.toUpperCase(); toast('⚠️ Hex មិនត្រឹមត្រូវ (ឧ. #1E293B)'); }
+  });
+});
+/* preset dropdown */
+ele('themePreset').addEventListener('change',e=>{
+  const p=THEME_PRESETS[e.target.value]; if(!p)return;
+  THEME_TOKENS.forEach(t=>{ if(p[t.id]){ ele(t.id).value=p[t.id]; ele(t.id+'Hex').value=p[t.id].toUpperCase(); } });
+  darkMode=true; applyTheme(); applyTokens(); saveSettings();
+  toast('🎨 Preset: '+e.target.options[e.target.selectedIndex].text.replace(/^[^ ]+ /,''));
+});
+/* reset to image defaults */
+function resetTheme(){
+  THEME_TOKENS.forEach(t=>{ ele(t.id).value=t.def; ele(t.id+'Hex').value=t.def.toUpperCase(); });
+  ele('themePreset').value='';
+  darkMode=true; applyTheme(); applyTokens(); saveSettings();
+  toast('↺ ត្រឡប់ Theme ដើម');
+}
+
+function saveSettings(){
+  const theme={}; THEME_TOKENS.forEach(t=>theme[t.id]=ele(t.id).value);
+  store.set('settings',{model:ele('setModel').value,temp:ele('setTemp').value,save:ele('setSave').value,theme});
+}
+function loadSettings(){
+  const s=store.get('settings');
+  if(s){
+    if(s.model)ele('setModel').value=s.model; if(s.temp)ele('setTemp').value=s.temp; if(s.save)ele('setSave').value=s.save;
+    if(s.theme){ THEME_TOKENS.forEach(t=>{ if(s.theme[t.id]){ ele(t.id).value=s.theme[t.id]; } }); }
+  }
+  syncHexFields();
+  applyTheme();      // applies tokens (dark) or light palette
+  renderKeys();
+}
+
+
+/* =========================== EVENT WIRING (replaces inline onclick) =========================== */
+
+/* ── Preferences sidebar tab switching ── */
+document.querySelectorAll('.pref-nav-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.pref-nav-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.pref-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    ele('tab-'+btn.dataset.tab).classList.add('active');
+    // update stats when switching to statistics tab
+    if(btn.dataset.tab==='statistics') refreshStats();
+  });
+});
+
+/* ── VoxCMP2 buttons ── */
+ele('voxTestBtn').addEventListener('click',()=>{
+  const url=ele('voxUrl').value.trim()||'http://localhost:8808/';
+  ele('sysStatus').textContent='Testing VoxCMP2...';
+  fetch(url,{signal:AbortSignal.timeout(4000)})
+    .then(r=>{ toast(r.ok?'✅ VoxCMP2 Connected':'⚠️ Server responded: '+r.status); })
+    .catch(()=>toast('❌ Cannot connect to VoxCMP2 server'))
+    .finally(()=>ele('sysStatus').textContent='System Ready');
+});
+ele('voxBrowseBtn').addEventListener('click',()=>toast('ℹ️ Browse is only available in the desktop build'));
+ele('voxStartBtn').addEventListener('click',()=>toast('ℹ️ Start Server is only available in the desktop build'));
+
+/* ── Statistics refresh ── */
+function refreshStats(){
+  ele('statSubs').textContent=subs.length;
+  ele('statDone').textContent=subs.filter(s=>s.status==='done').length;
+  ele('statKeys').textContent=getKeys().length;
+  ele('statVoices').textContent=speechSynthesis.getVoices().length;
+}
+
+/* ── open settings → reset to General tab ── */
+const _origOpen=openSettings;
+openSettings=function(){
+  _origOpen();
+  document.querySelectorAll('.pref-nav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.pref-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelector('.pref-nav-btn[data-tab="general"]').classList.add('active');
+  ele('tab-general').classList.add('active');
+};
+const _upBtn = ele('upgradeBtn'); if(_upBtn) _upBtn.onclick = () => window.open('https://t.me/mmomany', '_blank');
+ele('phBtn').onclick = togglePlay;
+ele('ppBtn').onclick = togglePlay;
+/* click the video itself to play/pause (ignore clicks on blur boxes/handles) */
+video.addEventListener('click', e=>{ if(e.target.closest('.blurbox'))return; togglePlay(); });
+ele('stopBtn').onclick = stopVideo;
+ele('ccBtn').onclick = toggleCC;
+ele('loadVideoBtn').onclick = () => ele('fileV').click();
+ele('loadBgmBtn').onclick = () => ele('fileBgm').click();
+ele('muteTool').onclick = toggleMute;
+ele('exportSrtBtn').onclick = () => exportFile('srt');
+ele('importSrtBtn').onclick = () => ele('fileSrt').click();
+ele('finalRenderBtn').onclick = finalRender;
+ele('clearAllBtn').onclick = clearAll;
+ele('checkAll').onclick = function(){ toggleAll(this); };
+ele('btnTranscribe').onclick = transcribe;
+ele('genAudioBtn').onclick = generateAudio;
+ele('resetThemeBtn').onclick = resetTheme;
+ele('addKeyBtn').onclick = addKey;
+// closeSettings buttons (done btn + modal x btn)
+document.querySelectorAll('[data-close-settings]').forEach(b => b.onclick = closeSettings);
+ele('closeSettingsX').onclick = closeSettings;
+ele('doneSettingsBtn').onclick = closeSettings;
+
+// Check for Updates — fetches version.json from GitHub Pages
+const CURRENT_VERSION = '6.7.0';
+const VERSION_URL = 'https://sanrith672-byte.github.io/dai-dubber-pro/version.json';
+const APP_URL     = 'https://sanrith672-byte.github.io/dai-dubber-pro/index.html';
+
+ele('checkUpdateBtn').addEventListener('click', async function(){
+  const btn = this;
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spin"></div> កំពុងពិនិត្យ...';
+
+  try {
+    const res = await fetch(VERSION_URL + '?t=' + Date.now());
+    if (!res.ok) throw new Error('Network error');
+    const data = await res.json();
+    const latest = data.version;
+
+    if (latest === CURRENT_VERSION) {
+      // Already up to date
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="20 6 9 17 4 12"/></svg> អ្នកប្រើ version ថ្មីបំផុតហើយ!';
+      btn.style.borderColor = 'var(--green)';
+      btn.style.color = 'var(--green)';
+      setTimeout(()=>{
+        btn.disabled = false;
+        btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0115-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 01-15 6.7L3 16"/></svg> Check for Updates';
+        btn.style.borderColor = ''; btn.style.color = '';
+      }, 3000);
+    } else {
+      // New version available — show download prompt
+      btn.disabled = false;
+      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg> Version ${latest} — Download Now`;
+      btn.style.borderColor = 'var(--amber)';
+      btn.style.color = 'var(--amber)';
+      btn.onclick = () => {
+        // Download new version
+        const a = document.createElement('a');
+        a.href = APP_URL + '?t=' + Date.now();
+        a.download = 'DAI_Dubber_Pro.html';
+        a.click();
+        toast(`⬇️ កំពុង Download Version ${latest}...`);
+      };
+    }
+  } catch(e) {
+    btn.disabled = false;
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> មិនអាចភ្ជាប់ Server បាន';
+    btn.style.borderColor = 'var(--red)';
+    btn.style.color = 'var(--red)';
+    setTimeout(()=>{
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0115-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 01-15 6.7L3 16"/></svg> Check for Updates';
+      btn.style.borderColor = ''; btn.style.color = '';
+    }, 3000);
+  }
+});
+
+/* init */
+loadSettings();
+render();
+window.transcribe=transcribe;window.generateAudio=generateAudio;window.exportFile=exportFile;
+window.finalRender=finalRender;window.clearAll=clearAll;window.toggleAll=toggleAll;
+window.togglePlay=togglePlay;window.stopVideo=stopVideo;window.toggleMute=toggleMute;window.toggleCC=toggleCC;
+window.openSettings=openSettings;window.closeSettings=closeSettings;window.addKey=addKey;window.delKey=delKey;window.resetTheme=resetTheme;window.toast=toast;
+
+/* ── VoxCMP2 Voice Profiles ── */
+let voxProfiles = JSON.parse(localStorage.getItem('voxProfiles')||'[]');
+
+function saveVoxProfiles(){ localStorage.setItem('voxProfiles', JSON.stringify(voxProfiles)); }
+
+function renderVoxProfiles(){
+  const list = ele('voxProfileList');
+  if(!list) return;
+  list.innerHTML = '';
+  if(!voxProfiles.length){
+    list.innerHTML = '<div style="text-align:center;color:var(--text-faint);font-size:12px;padding:16px;border:1px dashed var(--line);border-radius:10px">No profiles yet. Click + Add Profile to create one.</div>';
+    return;
+  }
+  voxProfiles.forEach((p,i)=>{
+    const card = document.createElement('div');
+    card.className = 'vox-profile-card';
+    card.innerHTML = `
+      <div class="vox-profile-top">
+        <input class="fld" placeholder="Profile name" value="${p.name||''}" data-pi="${i}" data-pf="name">
+        <select class="fld" data-pi="${i}" data-pf="gender">
+          <option value="Female" ${p.gender==='Female'?'selected':''}>Female</option>
+          <option value="Male" ${p.gender==='Male'?'selected':''}>Male</option>
+          <option value="Neutral" ${p.gender==='Neutral'?'selected':''}>Neutral</option>
+        </select>
+        <button class="del-profile" data-del="${i}" title="Delete profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+        </button>
+      </div>
+      <div class="vox-ctrl-lbl">Control Instruction</div>
+      <textarea class="vox-ctrl-area" rows="2" placeholder="e.g. Speak calmly with a deep tone..." data-pi="${i}" data-pf="instruction">${p.instruction||''}</textarea>
+      <div class="vox-audio-row">
+        <div class="vox-audio-name" id="voxAudioName${i}">${p.audioName||'No audio profile selected'}</div>
+        <button class="vox-play-btn" data-play="${i}" title="Preview">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13"><path d="M5 3l14 9-14 9V3z"/></svg>
+        </button>
+        <button class="vox-browse-btn" data-browse="${i}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          Browse .mp3/.wav
+        </button>
+        <input type="file" accept=".mp3,.wav" style="display:none" data-fileinput="${i}">
+      </div>`;
+    list.appendChild(card);
+  });
+
+  // events: field changes
+  list.querySelectorAll('[data-pf]').forEach(el=>{
+    el.addEventListener('change',e=>{
+      const i=+e.target.dataset.pi, f=e.target.dataset.pf;
+      voxProfiles[i][f]=e.target.value; saveVoxProfiles();
+    });
+    if(el.tagName==='TEXTAREA') el.addEventListener('input',e=>{
+      const i=+e.target.dataset.pi, f=e.target.dataset.pf;
+      voxProfiles[i][f]=e.target.value; saveVoxProfiles();
+    });
+  });
+  // delete
+  list.querySelectorAll('[data-del]').forEach(btn=>{
+    btn.addEventListener('click',e=>{
+      const i=+btn.dataset.del;
+      voxProfiles.splice(i,1); saveVoxProfiles(); renderVoxProfiles();
+    });
+  });
+  // browse audio
+  list.querySelectorAll('[data-browse]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const fi=list.querySelector(`[data-fileinput="${btn.dataset.browse}"]`);
+      if(fi) fi.click();
+    });
+  });
+  list.querySelectorAll('[data-fileinput]').forEach(fi=>{
+    fi.addEventListener('change',e=>{
+      const i=+fi.dataset.fileinput, file=e.target.files[0]; if(!file)return;
+      voxProfiles[i].audioName=file.name;
+      voxProfiles[i].audioUrl=URL.createObjectURL(file);
+      saveVoxProfiles(); renderVoxProfiles();
+    });
+  });
+  // play preview
+  list.querySelectorAll('[data-play]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const p=voxProfiles[+btn.dataset.play];
+      if(p.audioUrl){ new Audio(p.audioUrl).play(); }
+      else toast('⚠️ No audio file selected for this profile');
+    });
+  });
+}
+
+ele('voxAddProfileBtn').addEventListener('click',()=>{
+  voxProfiles.push({name:'New Profile',gender:'Female',instruction:'',audioName:'',audioUrl:''});
+  saveVoxProfiles(); renderVoxProfiles();
+});
+
+// render on tab open
+const _origOpenSet = openSettings;
+openSettings = function(){
+  _origOpenSet();
+  renderVoxProfiles();
+};
+// also render when switching to voxcmp tab
+document.querySelector('.pref-nav-btn[data-tab="voxcmp"]').addEventListener('click', renderVoxProfiles);
+
+
+/* ── Subtitle toolbar ── */
+const MALE_VOICES  = ['Charon','Fenrir','Orus','Puck'];
+const FEMALE_VOICES= ['Aoede','Kore','Leda','Zephyr'];
+
+ele('tbAddText').addEventListener('click', ()=>{
+  const newSub = {id:uid++, start: subs.length ? subs[subs.length-1].end : 0,
+    end: subs.length ? subs[subs.length-1].end + 2 : 2,
+    text:'', voice:DEFAULT_VOICE, status:'pending', checked:false};
+  subs.push(newSub); activeId=newSub.id; render();
+  // focus the new textarea
+  setTimeout(()=>{
+    const rows=ele('tbody').querySelectorAll('.trow');
+    if(rows.length){ const ta=rows[rows.length-1].querySelector('textarea'); if(ta)ta.focus(); }
+  },60);
+  toast('➕ បន្ថែម Subtitle ថ្មី');
+});
+
+ele('tbEdit').addEventListener('click', ()=>{
+  const checked=subs.filter(s=>s.checked);
+  if(!checked.length){ toast('⚠️ ជ្រើសរើស Subtitle ជាមុន'); return; }
+  // focus the first checked row textarea
+  const rows = ele('tbody').querySelectorAll('.trow');
+  for(const row of rows){
+    const chk = row.querySelector('.chk');
+    if(chk && chk.checked){ const ta=row.querySelector('textarea'); if(ta)ta.focus(); break; }
+  }
+});
+
+ele('tbDelete').addEventListener('click', ()=>{
+  const toDelete=subs.filter(s=>s.checked);
+  if(!toDelete.length){ toast('⚠️ ជ្រើសរើស Subtitle ជាមុន'); return; }
+  if(!confirm(`លុប ${toDelete.length} Subtitle?`))return;
+  const ids=new Set(toDelete.map(s=>s.id));
+  subs=subs.filter(s=>!ids.has(s.id));
+  if(ids.has(activeId)) activeId=null;
+  render(); toast(`🗑 លុបបាន ${toDelete.length} Subtitle`);
+});
+
+ele('tbFindReplace').addEventListener('click', ()=>{ ele('frModal').classList.add('open'); ele('frFind').focus(); });
+ele('frCancel').addEventListener('click', ()=>ele('frModal').classList.remove('open'));
+ele('frModal').addEventListener('click', e=>{ if(e.target===ele('frModal')) ele('frModal').classList.remove('open'); });
+ele('frApply').addEventListener('click', ()=>{
+  const find=ele('frFind').value; const rep=ele('frReplace').value;
+  if(!find){ toast('⚠️ បញ្ចូលពាក្យដែលត្រូវស្វែងរក'); return; }
+  let count=0;
+  subs.forEach(s=>{ if(s.text.includes(find)){ s.text=s.text.replaceAll(find,rep); count++; } });
+  render(); ele('frModal').classList.remove('open');
+  toast(count ? `✅ បានជំនួស ${count} ទីតាំង` : '⚠️ រកមិនឃើញ');
+});
+
+/* Apply voice from toolbar select */
+ele('tbApplyVoice').addEventListener('click', ()=>{
+  const sel = ele('tbVoiceSel');
+  const isMale = sel.value === 'male';
+  const v = isMale ? MALE_VOICES[0] : FEMALE_VOICES[0];
+  subs.forEach(s=>{ s.voice=v; s.audioUrl=''; s.status='pending'; });
+  render();
+  toast('🎙 ផ្លាស់ប្ដូរទៅសំឡេង '+(isMale?'Male':'Female'));
+});
+
+
+/* ── Timeline new controls ── */
+ele('tlSpeed').oninput=e=>{
+  const v=(+e.target.value/100).toFixed(1);
+  ele('tlSpeedV').textContent=v+'x';
+  if(video) video.playbackRate=+v;
+};
+ele('tlVol').oninput=e=>{
+  const v=(+e.target.value/100).toFixed(1);
+  ele('tlVolV').textContent=v;
+  if(video) video.volume=+v;
+};
+
+/* ── Auto-Fit: Weak — nudge subtitle timings to fill gaps ── */
+ele('autoFitBtn').addEventListener('click',()=>{
+  if(!subs.length){toast('⚠️ មិនទាន់មាន Subtitle');return;}
+  let changed=0;
+  for(let i=0;i<subs.length-1;i++){
+    const gap=subs[i+1].start - subs[i].end;
+    if(gap>0 && gap<0.8){ subs[i].end=subs[i+1].start; changed++; }
+  }
+  render(); toast(changed?`⚡ Auto-Fit: បានកែ ${changed} ចន្លោះ`:'✓ គ្មានចន្លោះដែលត្រូវកែ');
+});
+
+/* ── Count badge update ── */
+function updateTlCount(){
+  const c=subs.length;
+  ele('tlCount').textContent=c?`(${c} items)`:'';
+}
+// patch render to also update count
+const _origRender=render;
+render=function(){_origRender();updateTlCount();};
+
+/* ── BGM track visibility ── */
+function showBgmTrack(name){
+  const t=ele('bgmTrack'), lbl=ele('bgmLabel');
+  if(t){ t.style.display='flex'; }
+  if(lbl && name){ lbl.textContent=name+' · V:0.5'; }
+}
+// patch fileBgm load
+const _origBgmChange=ele('fileBgm').onchange;
+ele('fileBgm').onchange=function(e){
+  if(_origBgmChange) _origBgmChange.call(this,e);
+  const f=e.target.files[0];
+  if(f) showBgmTrack(f.name);
+};
+
+/* ============================================================
+   PREVIEW EXTRAS — captions, isolate BGM, edit toolbar, blur box
+   ============================================================ */
+
+/* ── init captions on (overlay visible) ── */
+setCaptions(true);
+updateCaption();
+// keep caption synced when video metadata/seek happens
+video.addEventListener('seeked', updateCaption);
+video.addEventListener('loadedmetadata', updateCaption);
+
+/* ── Subtitle size slider → controls caption font size ── */
+function applySubSize(px){
+  document.documentElement.style.setProperty('--cap-size', px+'px');
+  ele('subSizeV').textContent = px+'px';
+}
+ele('subSize').addEventListener('input',e=>{ applySubSize(+e.target.value); store.set('capSize',+e.target.value); });
+(function(){ const saved=store.get('capSize'); const v=(saved!=null)?saved:22; ele('subSize').value=v; applySubSize(v); })();
+
+/* ── Isolate BGM: mute original audio, play only loaded BGM ── */
+let bgmIsolated=false;
+function toggleIsolateBgm(){
+  bgmIsolated=!bgmIsolated;
+  ele('isolateBgmTool').classList.toggle('on',bgmIsolated);
+  ele('isolateLabel').textContent = bgmIsolated ? 'BGM Only ✓' : 'Isolate BGM';
+  if(bgmIsolated){
+    video.muted=true;
+    if(bgm.src){
+      bgm.volume=1;
+      try{ bgm.currentTime = Math.min(video.currentTime||0, isFinite(bgm.duration)?bgm.duration:bgm.currentTime); }catch(e){}
+      if(!video.paused) bgm.play().catch(()=>{});
+      toast('🎧 Isolate BGM — បិទសំឡេងដើម លេងតែ BGM');
+    } else {
+      toast('⚠️ សូមផ្ទុក BGM សិន (Load BGM)');
+    }
+  } else {
+    video.muted = muted;
+    bgm.pause();
+    toast('🔊 ត្រឡប់សំឡេងធម្មតា');
+  }
+}
+video.addEventListener('play',  ()=>{ if(bgmIsolated && bgm.src) bgm.play().catch(()=>{}); });
+video.addEventListener('pause', ()=>{ if(bgmIsolated) bgm.pause(); });
+video.addEventListener('seeking',()=>{ if(bgmIsolated && bgm.src){ try{ bgm.currentTime=Math.min(video.currentTime, isFinite(bgm.duration)?bgm.duration:bgm.currentTime);}catch(e){} } });
+ele('isolateBgmTool').onclick = toggleIsolateBgm;
+
+/* ── Add Blur Box (Censor): draggable + resizable blur over the video ── */
+function addBlurBox(){
+  const stage=ele('stage');
+  const box=document.createElement('div');
+  box.className='blurbox';
+  box.style.left='28%'; box.style.top='44%'; box.style.width='44%'; box.style.height='13%';
+  box.innerHTML='<button class="bb-x" title="Remove">×</button><div class="bb-rz"></div>';
+  stage.appendChild(box);
+  box.querySelector('.bb-x').onclick=ev=>{ ev.stopPropagation(); box.remove(); };
+  makeDragResize(box, stage);
+  toast('🟦 បន្ថែម Blur Box — អូសដើម្បីផ្លាស់ទី, អូសជ្រុងដើម្បីពង្រីក');
+}
+function makeDragResize(box, stage){
+  const rz=box.querySelector('.bb-rz');
+  let mode=null, sx, sy, ox, oy, ow, oh;
+  function start(e, m){
+    mode=m; sx=e.clientX; sy=e.clientY;
+    const r=box.getBoundingClientRect(), sr=stage.getBoundingClientRect();
+    ox=r.left-sr.left; oy=r.top-sr.top; ow=r.width; oh=r.height;
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', stop);
+  }
+  function move(e){
+    const sr=stage.getBoundingClientRect();
+    const dx=e.clientX-sx, dy=e.clientY-sy;
+    if(mode==='move'){
+      const nx=Math.max(0,Math.min(ox+dx, sr.width-ow)), ny=Math.max(0,Math.min(oy+dy, sr.height-oh));
+      box.style.left=(nx/sr.width*100)+'%'; box.style.top=(ny/sr.height*100)+'%';
+    } else {
+      const nw=Math.max(30,Math.min(ow+dx, sr.width-ox)), nh=Math.max(20,Math.min(oh+dy, sr.height-oy));
+      box.style.width=(nw/sr.width*100)+'%'; box.style.height=(nh/sr.height*100)+'%';
+    }
+  }
+  function stop(){ mode=null; window.removeEventListener('pointermove',move); window.removeEventListener('pointerup',stop); }
+  box.addEventListener('pointerdown', e=>{ if(e.target===rz||e.target.classList.contains('bb-x'))return; e.preventDefault(); start(e,'move'); });
+  rz.addEventListener('pointerdown', e=>{ e.stopPropagation(); e.preventDefault(); start(e,'resize'); });
+}
+ele('blurBoxBtn').onclick = addBlurBox;
+
+/* ============================================================
+   RESIZABLE SIDEBAR — drag the divider left/right to resize
+   ============================================================ */
+(function(){
+  const app=document.querySelector('.app');
+  const rez=ele('resizer');
+  if(!app||!rez) return;
+  const MIN=220, MAX=620, DEFAULT=316;
+
+  function setWidth(px){
+    const w=Math.max(MIN, Math.min(px, Math.min(MAX, window.innerWidth-360)));
+    app.style.setProperty('--side-w', w+'px');
+    return w;
+  }
+  /* restore saved width */
+  (function(){ const s=store.get('sideW'); if(s!=null) setWidth(s); })();
+
+  let dragging=false;
+  function onMove(e){
+    if(!dragging) return;
+    const left=app.getBoundingClientRect().left;
+    setWidth((e.clientX!=null?e.clientX:e.pageX) - left);
+  }
+  function onUp(){
+    if(!dragging) return;
+    dragging=false;
+    rez.classList.remove('dragging');
+    document.body.classList.remove('col-resizing');
+    const cur=parseInt(getComputedStyle(app).getPropertyValue('--side-w'))||DEFAULT;
+    store.set('sideW', cur);
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+  }
+  rez.addEventListener('pointerdown', e=>{
+    e.preventDefault();
+    dragging=true;
+    rez.classList.add('dragging');
+    document.body.classList.add('col-resizing');
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  });
+  /* double-click divider → reset to default width */
+  rez.addEventListener('dblclick', ()=>{ setWidth(DEFAULT); store.set('sideW', DEFAULT); toast('↔ ទំហំ Sidebar ត្រឡប់ដើម'); });
+  /* keep within bounds on window resize */
+  window.addEventListener('resize', ()=>{ const cur=parseInt(getComputedStyle(app).getPropertyValue('--side-w'))||DEFAULT; setWidth(cur); });
+})();
+
+/* ============================================================
+   VOICE CHANGER MODAL
+   ============================================================ */
+(function(){
+  const VOICE_DATA = [
+    // female
+    {name:'Aoede',  gender:'f', desc:'ស្ត្រី · ស្រាល',   emoji:'🌸'},
+    {name:'Kore',   gender:'f', desc:'ស្ត្រី · មាំ',     emoji:'💎'},
+    {name:'Leda',   gender:'f', desc:'ស្ត្រី · ក្មេង',   emoji:'🌟'},
+    {name:'Zephyr', gender:'f', desc:'ស្ត្រី · ភ្លឺ',    emoji:'✨'},
+    {name:'Callirrhoe',gender:'f',desc:'ស្ត្រី · ស្ងប់',  emoji:'🌊'},
+    {name:'Autonoe',gender:'f', desc:'ស្ត្រី · ភ្លឺ',    emoji:'🌺'},
+    // male
+    {name:'Puck',   gender:'m', desc:'ប្រុស · រស់រវើក',   emoji:'⚡'},
+    {name:'Charon', gender:'m', desc:'ប្រុស · ផ្តល់ព័ត៌មាន',emoji:'🎙'},
+    {name:'Fenrir', gender:'m', desc:'ប្រុស · រំភើប',      emoji:'🔥'},
+    {name:'Orus',   gender:'m', desc:'ប្រុស · មាំ',        emoji:'💪'},
+    {name:'Achird', gender:'m', desc:'ប្រុស · មិត្តភាព',  emoji:'😊'},
+    {name:'Algenib',gender:'m', desc:'ប្រុស · ស្អក',      emoji:'🎵'},
+  ];
+
+  let vcSelectedVoice = DEFAULT_VOICE;
+  let vcPreviewAudio = null;
+  let vcPlayingName = null;
+
+  function buildCards(){
+    const female = VOICE_DATA.filter(v=>v.gender==='f');
+    const male   = VOICE_DATA.filter(v=>v.gender==='m');
+    renderCards(ele('vcFemaleGrid'), female);
+    renderCards(ele('vcMaleGrid'),   male);
+  }
+
+  function renderCards(grid, list){
+    if(!grid) return;
+    grid.innerHTML = '';
+    list.forEach(v=>{
+      const card = document.createElement('div');
+      card.className = 'vc-card'+(v.name===vcSelectedVoice?' sel':'');
+      card.dataset.voice = v.name;
+      card.innerHTML = `
+        <div class="vc-card-top">
+          <div class="vc-avatar ${v.gender}">${v.emoji}</div>
+          <div>
+            <div class="vc-card-name">${v.name}</div>
+            <span class="vc-card-badge ${v.gender}">${v.gender==='f'?'Female':'Male'}</span>
+          </div>
+        </div>
+        <div class="vc-card-desc">${v.desc}</div>
+        <button class="vc-prev-btn${vcPlayingName===v.name?' playing':''}" data-prev="${v.name}" title="Preview">
+          <svg viewBox="0 0 24 24" fill="currentColor"${vcPlayingName===v.name?' style="display:none"':''}><path d="M5 3l14 9-14 9V3z"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"${vcPlayingName!==v.name?' style="display:none"':''}><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+        </button>`;
+      card.addEventListener('click', e=>{
+        if(e.target.closest('.vc-prev-btn')) return;
+        vcSelectedVoice = v.name;
+        buildCards();
+      });
+      card.querySelector('.vc-prev-btn').addEventListener('click', e=>{
+        e.stopPropagation();
+        previewVoice(v.name);
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  async function previewVoice(voiceName){
+    const text = ele('vcPreviewText').value.trim() || 'សួស្ដី! ខ្ញុំជា AI ជំនួយដែលនិយាយភាសាខ្មែរ។';
+    const keys = getKeys();
+    if(!keys.length){ toast('⚠️ សូមបញ្ចូល Gemini API Key ក្នុង Settings'); openSettings(); return; }
+    // stop current
+    if(vcPreviewAudio){ vcPreviewAudio.pause(); vcPreviewAudio=null; }
+    if(vcPlayingName===voiceName){ vcPlayingName=null; buildCards(); return; }
+    vcPlayingName = voiceName;
+    buildCards();
+    try{
+      const model = TTS_MODELS[0];
+      const key = keys[0];
+      const {b64,rate} = await geminiTTSraw(text, voiceName, model, key);
+      const url = pcmToWavUrl(b64, rate);
+      vcPreviewAudio = new Audio(url);
+      vcPreviewAudio.onended = ()=>{ vcPlayingName=null; buildCards(); };
+      vcPreviewAudio.play();
+    }catch(err){
+      vcPlayingName = null; buildCards();
+      toast('❌ Preview បរាជ័យ: '+(err.message||'unknown'));
+    }
+  }
+
+  async function testPreview(){
+    const lbl = ele('vcTestLabel');
+    if(!lbl) return;
+    lbl.textContent = '...';
+    if(vcPreviewAudio){ vcPreviewAudio.pause(); vcPreviewAudio=null; vcPlayingName=null; buildCards(); }
+    await previewVoice(vcSelectedVoice);
+    lbl.textContent = 'សាកល្បង';
+  }
+
+  function openVC(){
+    vcSelectedVoice = (subs.length && subs[0].voice) ? subs[0].voice : DEFAULT_VOICE;
+    buildCards();
+    ele('vcModal').classList.add('open');
+  }
+  function closeVC(){
+    if(vcPreviewAudio){ vcPreviewAudio.pause(); vcPreviewAudio=null; }
+    vcPlayingName=null;
+    ele('vcModal').classList.remove('open');
+  }
+
+  function applyVC(){
+    const scope = ele('vcScope').value;
+    let targets;
+    if(scope==='checked')  targets = subs.filter(s=>s.checked);
+    else if(scope==='future') targets = [];  // applied to DEFAULT_VOICE for new subs
+    else targets = subs;  // 'all'
+
+    if(scope==='future'){
+      // Update DEFAULT_VOICE global
+      window._vcDefaultVoice = vcSelectedVoice;
+      toast('🎙 Voice ថ្មីៗ នឹងប្រើ: '+vcSelectedVoice);
+    } else {
+      targets.forEach(s=>{ s.voice = vcSelectedVoice; s.audioUrl=''; s.status='pending'; });
+      render();
+      toast(`🎙 Voice: ${vcSelectedVoice} → អនុវត្ត ${targets.length} subtitle`);
+    }
+    closeVC();
+  }
+
+  // Wire events
+  ele('vcOpenBtn').addEventListener('click', openVC);
+  ele('vcClose').addEventListener('click', closeVC);
+  ele('vcCancel').addEventListener('click', closeVC);
+  ele('vcApply').addEventListener('click', applyVC);
+  ele('vcTestBtn').addEventListener('click', testPreview);
+  ele('vcModal').addEventListener('click', e=>{ if(e.target===ele('vcModal')) closeVC(); });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape' && ele('vcModal').classList.contains('open')) closeVC(); });
+
+  buildCards();
+})();
+
+
+/* ============================================================
+   GENERAL SETTINGS — new controls (render encoder, threads, cache, logs)
+   ============================================================ */
+(function(){
+  /* render encoder card selection */
+  const cpuCard=ele('encCpu'), gpuCard=ele('encGpu');
+  if(cpuCard&&gpuCard){
+    function pick(card){ cpuCard.classList.remove('sel'); gpuCard.classList.remove('sel'); card.classList.add('sel'); store.set('encoder',card.dataset.enc); }
+    cpuCard.addEventListener('click',()=>{ pick(cpuCard); toast('🖥 Encoder: Iris Xe (CPU)'); });
+    gpuCard.addEventListener('click',()=>{ pick(gpuCard); toast('⚡ Encoder: GeForce RTX 4060 (GPU)'); });
+    const savedEnc=store.get('encoder'); if(savedEnc==='cpu') pick(cpuCard);
+  }
+  /* concurrent threads slider */
+  const th=ele('setThreads'), thB=ele('threadsBadge');
+  if(th&&thB){
+    function upd(){ thB.textContent=th.value+(th.value==1?' Thread':' Threads'); }
+    th.addEventListener('input',()=>{ upd(); store.set('threads',+th.value); });
+    const sv=store.get('threads'); if(sv!=null){ th.value=sv; } upd();
+  }
+  /* hardware acceleration radios (persist) */
+  const hwGpu=ele('hwGpu'), hwCpu=ele('hwCpu');
+  if(hwGpu&&hwCpu){
+    const sv=store.get('hwaccel'); if(sv==='cpu') hwCpu.checked=true;
+    hwGpu.addEventListener('change',()=>store.set('hwaccel','gpu'));
+    hwCpu.addEventListener('change',()=>store.set('hwaccel','cpu'));
+  }
+  /* browse buttons (no native folder picker on web) */
+  const bt=ele('browseTemp'), bs=ele('browseSave');
+  if(bt) bt.addEventListener('click',()=>toast('📁 ជ្រើសរើស folder (មាននៅ desktop build)'));
+  if(bs) bs.addEventListener('click',()=>toast('📁 ជ្រើសរើស folder (មាននៅ desktop build)'));
+  /* clear cache */
+  const cc=ele('clearCacheBtn'), js=ele('junkSize');
+  if(cc) cc.addEventListener('click',()=>{ if(js) js.textContent='Junk Files: 0.00 MB'; toast('🧹 បានសម្អាត Cache'); });
+  /* open logs */
+  const ol=ele('openLogsBtn');
+  if(ol) ol.addEventListener('click',()=>toast('📂 បើក folder Logs (មាននៅ desktop build)'));
+})();
+
+/* ============================================================
+   GEMINI MODEL — custom grouped dropdown
+   ============================================================ */
+(function(){
+  const dd=ele('modelDD'), trigger=ele('modelTrigger'), menu=ele('modelMenu');
+  const sel=ele('setModel'), tgLabel=ele('modelTriggerLabel'), tgIc=ele('modelTriggerIc');
+  if(!dd||!trigger||!menu||!sel) return;
+  const opts=[...menu.querySelectorAll('.mdl-opt')];
+
+  function choose(opt,announce){
+    opts.forEach(o=>o.classList.remove('sel'));
+    opt.classList.add('sel');
+    const val=opt.dataset.val, label=opt.dataset.label||opt.querySelector('.mdl-name').textContent;
+    sel.value=val;                                   // keep hidden <select> in sync
+    tgLabel.textContent=label;
+    // copy icon (and its colour class) into the trigger
+    const ic=opt.querySelector('.mdl-ic');
+    tgIc.className=ic.className; tgIc.innerHTML=ic.innerHTML;
+    if(announce){ try{ saveSettings(); }catch(e){} toast('🤖 Model: '+label); }
+  }
+  function open(){ dd.classList.add('open'); }
+  function close(){ dd.classList.remove('open'); }
+
+  trigger.addEventListener('click',e=>{ e.stopPropagation(); dd.classList.contains('open')?close():open(); });
+  opts.forEach(o=>o.addEventListener('click',e=>{ e.stopPropagation(); choose(o,true); close(); }));
+  document.addEventListener('click',e=>{ if(!dd.contains(e.target)) close(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
+
+  /* sync UI to whatever value loadSettings() restored (default = first option) */
+  const cur=sel.value || (opts[0]&&opts[0].dataset.val);
+  const match=opts.find(o=>o.dataset.val===cur)||opts[0];
+  if(match) choose(match,false);
+})();
+
+/* ============================================================
+   KEYBOARD SHORTCUTS — playback (guarded; disabled while typing)
+   ============================================================ */
+(function(){
+  function typing(){
+    const a=document.activeElement;
+    if(!a) return false;
+    const t=(a.tagName||'').toUpperCase();
+    return t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||a.isContentEditable;
+  }
+  function modalOpen(){
+    const ov=ele('overlay'), fr=ele('frModal');
+    return (ov&&ov.classList.contains('open'))||(fr&&fr.classList.contains('open'));
+  }
+  function zoomBy(dir){
+    const z=ele('zoom'); if(!z)return;
+    const step=20, v=Math.max(+z.min, Math.min(+z.max, (+z.value)+dir*step));
+    z.value=v; z.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  function jumpSub(forward){
+    if(!subs.length||!video.src)return;
+    const t=video.currentTime;
+    const sorted=[...subs].sort((a,b)=>a.start-b.start);
+    let target=null;
+    if(forward){ target=sorted.find(s=>s.start>t+0.05); }
+    else { for(const s of sorted){ if(s.start<t-0.05) target=s; else break; } }
+    if(target){ video.currentTime=target.start; updateCaption&&updateCaption(); }
+  }
+  document.addEventListener('keydown',e=>{
+    if(typing()||modalOpen()) return;
+    // Ctrl +/- → timeline zoom
+    if((e.ctrlKey||e.metaKey) && (e.key==='='||e.key==='+')){ e.preventDefault(); zoomBy(1); return; }
+    if((e.ctrlKey||e.metaKey) && (e.key==='-'||e.key==='_')){ e.preventDefault(); zoomBy(-1); return; }
+    if(e.ctrlKey||e.metaKey||e.altKey) return;       // leave other Ctrl combos alone
+    switch(e.key){
+      case ' ': e.preventDefault(); togglePlay(); break;
+      case 'm': case 'M': toggleMute(); break;
+      case 'ArrowLeft':
+        if(!video.src)break; e.preventDefault();
+        if(e.shiftKey) jumpSub(false); else video.currentTime=Math.max(0,video.currentTime-5);
+        break;
+      case 'ArrowRight':
+        if(!video.src)break; e.preventDefault();
+        if(e.shiftKey) jumpSub(true); else video.currentTime=Math.min(video.duration||1e9,video.currentTime+5);
+        break;
+    }
+  });
+})();
+
+</script>
+</body>
+</html>
